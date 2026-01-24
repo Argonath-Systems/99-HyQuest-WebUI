@@ -1,0 +1,472 @@
+openapi: 3.0.3
+info:
+  title: HyQuestUI API
+  description: API for the Hytale Quest Designer (HyQuestUI) to communicate with the Hytale Server Plugin.
+  version: 1.1.0
+servers:
+  - url: http://localhost:19133/api/v1
+    description: Local Hytale Server Plugin
+paths:
+  /quests:
+    get:
+      summary: List all quests
+      description: Returns a list of all available quests in the workspace.
+      parameters:
+        - name: type
+          in: query
+          schema:
+            type: string
+            enum: [STATIC, TEMPLATE, GENERATED]
+          description: Filter by quest type
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/QuestSummary'
+    post:
+        summary: Create a new quest
+        requestBody:
+            required: true
+            content:
+                application/json:
+                    schema:
+                        $ref: '#/components/schemas/CreateQuestRequest'
+        responses:
+            '201':
+                description: Quest created
+
+  /quests/{questId}:
+    get:
+      summary: Get a quest by ID
+      parameters:
+        - name: questId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuestDefinition'
+        '404':
+          description: Quest not found
+
+    put:
+      summary: Update a quest
+      parameters:
+        - name: questId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuestDefinition'
+      responses:
+        '200':
+          description: Quest updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationResult'
+
+  /assets/{namespace}/{name}:
+    get:
+      summary: Get game asset (icon/texture)
+      parameters:
+        - name: namespace
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: name
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The asset image
+          content:
+            image/png:
+              schema:
+                type: string
+                format: binary
+
+  /debug/assign:
+    post:
+      summary: Assign a quest to a player for testing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                questId:
+                  type: string
+                playerName:
+                  type: string
+      responses:
+        '200':
+          description: Quest assigned
+
+  /status:
+    get:
+      summary: Get server status
+      responses:
+        '200':
+          description: Server status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServerStatus'
+
+  /quest-lines:
+    get:
+      summary: List all quest lines (Storylines)
+      responses:
+        '200':
+          description: List of quest lines
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/QuestLine'
+
+  /registry/items:
+    get:
+      summary: Get registered items
+      responses:
+        '200':
+          description: List of game items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RegistryEntry'
+
+  /registry/entities:
+    get:
+      summary: Get registered entities
+      responses:
+        '200':
+          description: List of game entities
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RegistryEntry'
+
+  /validate:
+    post:
+      summary: Validate quest logic
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuestDefinition'
+      responses:
+        '200':
+          description: Validation result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationResult'
+
+  /configuration:
+    get:
+      summary: Get editor configuration
+      description: Retrieves server-defined configuration including available quest types, categories, component definitions (Objectives, Conditions, Rewards), and templates.
+      responses:
+        '200':
+          description: Editor configuration
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EditorConfiguration'
+
+components:
+  schemas:
+    EditorConfiguration:
+      type: object
+      properties:
+        questTypes:
+          type: array
+          description: Available quest types (e.g., MAIN, SIDE, DAILY)
+          items:
+            $ref: '#/components/schemas/ConfigOption'
+        questCategories:
+          type: array
+          description: Available categories (e.g., COMBAT, EXPLORATION)
+          items:
+            $ref: '#/components/schemas/ConfigOption'
+        objectiveTypes:
+          type: array
+          description: Registred objective types with their config schema
+          items:
+            $ref: '#/components/schemas/ComponentDefinition'
+        conditionTypes:
+          type: array
+          description: Registred condition types (used for Quest prerequisites, Dialog options, Node branching)
+          items:
+            $ref: '#/components/schemas/ComponentDefinition'
+        rewardTypes:
+          type: array
+          description: Registred reward types
+          items:
+            $ref: '#/components/schemas/ComponentDefinition'
+    
+    ConfigOption:
+      type: object
+      properties:
+        id: 
+          type: string
+        label:
+          type: string
+        color:
+          type: string
+
+    ComponentDefinition:
+      type: object
+      properties:
+        type:
+          type: string
+          description: The internal ID of the component type (e.g., "kill_mob")
+        label:
+          type: string
+          description: Display name (e.g., "Kill Mob")
+        description:
+          type: string
+        icon:
+          type: string
+        schema:
+          type: object
+          description: JSON Schema describing the configuration fields required for this component
+
+    ServerStatus:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [READY, LOADING, ERROR]
+        version:
+          type: string
+        activeQuests:
+          type: integer
+        onlinePlayers:
+          type: integer
+
+    QuestSummary:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        category:
+          type: string
+        type:
+          type: string
+          enum: [STATIC, TEMPLATE, GENERATED]
+
+    CreateQuestRequest:
+        type: object
+        properties:
+            id:
+                type: string
+            title:
+                type: string
+            type:
+                type: string
+                enum: [STATIC, TEMPLATE]
+
+    QuestLine:
+      type: object
+      description: Represents a macro story line or campaign
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        quests:
+          type: array
+          items:
+            type: string
+            description: IDs of quests in this line
+
+    QuestTemplate:
+      type: object
+      description: A definition for procedural generation
+      properties:
+        id:
+          type: string
+        baseWeight:
+          type: number
+        cooldownMinutes:
+          type: integer
+        levelRange:
+          type: array
+          items:
+            type: integer
+          minItems: 2
+          maxItems: 2
+        flavorConfig:
+          type: object
+        definition:
+          $ref: '#/components/schemas/QuestDefinition'
+
+    QuestDefinition:
+      type: object
+      description: The full JSON definition of a quest (compatible with React Flow and Quest Framework)
+      properties:
+        id:
+          type: string
+        nodes:
+          type: array
+          items:
+             oneOf:
+               - $ref: '#/components/schemas/GraphNode'
+               - $ref: '#/components/schemas/DialogNode'
+        edges:
+          type: array
+          items:
+            $ref: '#/components/schemas/GraphEdge'
+        metadata:
+          type: object
+          properties:
+            title:
+              type: string
+            description:
+              type: string
+            frequency:
+              type: string
+              enum: [ONCE, DAILY, WEEKLY, REPEATABLE]
+            cooldown:
+              type: integer
+              description: In minutes
+            category:
+              type: string
+            type:
+              type: string
+            prerequisites:
+              type: array
+              description: Global conditions required to start this quest
+              items:
+                $ref: '#/components/schemas/ConditionConfig'
+
+    ConditionConfig:
+        type: object
+        properties:
+            type:
+                type: string
+                description: ID of the condition type (from /configuration)
+            config:
+                type: object
+                description: Configuration matching the type's schema
+
+    GraphNode:
+      type: object
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+          enum: [questRoot, stage, objective, reward, condition, trigger]
+        position:
+          type: object
+          properties:
+            x:
+              type: number
+            y:
+              type: number
+        data:
+          type: object
+          description: Flexible payload depending on type. Contains 'config' object matching the ComponentDefinition schema.
+          properties:
+             label:
+               type: string
+             config:
+               type: object
+    
+    DialogNode:
+        allOf:
+            - $ref: '#/components/schemas/GraphNode'
+            - type: object
+              properties:
+                  type: 
+                    const: dialog
+                  data:
+                      type: object
+                      properties:
+                          speakerId:
+                              type: string
+                              description: NPC Entity ID
+                          text:
+                              type: string
+                              description: The dialog content
+                          options:
+                              type: array
+                              items:
+                                  type: object
+                                  properties:
+                                      id:
+                                          type: string
+                                      text:
+                                          type: string
+                                      condition:
+                                          $ref: '#/components/schemas/ConditionConfig'
+                                      nextInfo:
+                                          type: string
+                                          description: Context for the edge connection
+    
+    GraphEdge:
+        type: object
+        properties:
+            id:
+                type: string
+            source:
+                type: string
+            target:
+                type: string
+            type:
+                type: string
+            label:
+                type: string
+
+    RegistryEntry:
+      type: object
+      properties:
+        id:
+          type: string
+          example: "hytale:sword"
+        name:
+          type: string
+          example: "Iron Sword"
+        icon:
+          type: string
+          nullable: true
+
+    ValidationResult:
+      type: object
+      properties:
+        valid:
+          type: boolean
+        errors:
+          type: array
+          items:
+            type: string
