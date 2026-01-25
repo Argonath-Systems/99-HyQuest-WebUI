@@ -1,10 +1,21 @@
-export { QuestRootNode } from './QuestRootNode';
-export { StageNode } from './StageNode';
-export { ObjectiveNode } from './ObjectiveNode';
-export { RewardNode } from './RewardNode';
-export { ConditionNode } from './ConditionNode';
-export { TriggerNode } from './TriggerNode';
-export { DialogNode } from './DialogNode';
+import { QuestRootNode } from './QuestRootNode';
+import { StageNode } from './StageNode';
+import { ObjectiveNode } from './ObjectiveNode';
+import { RewardNode } from './RewardNode';
+import { ConditionNode } from './ConditionNode';
+import { TriggerNode } from './TriggerNode';
+import { DialogNode } from './DialogNode';
+
+// Re-export for consumers
+export {
+  QuestRootNode,
+  StageNode,
+  ObjectiveNode,
+  RewardNode,
+  ConditionNode,
+  TriggerNode,
+  DialogNode,
+};
 
 // Node type mapping for React Flow
 export const nodeTypes = {
