@@ -147,7 +147,7 @@ const EditorContent = () => {
     
     for (const { file, id } of exampleFiles) {
       try {
-        const response = await fetch(`/examples/${file}`);
+        const response = await fetch(`${import.meta.env.BASE_URL}examples/${file}`);
         const data = await response.json();
         
         if (data.quest) {
