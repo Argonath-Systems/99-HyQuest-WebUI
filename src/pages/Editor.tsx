@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback, useRef, type DragEvent } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { AppShell, Group, Button, Title, Loader, Center } from '@mantine/core';
-import { IconDeviceFloppy, IconPlayerPlay, IconArrowLeft } from '@tabler/icons-react';
+import { AppShell, Group, Button, Title, Loader, Center, Tooltip, ActionIcon } from '@mantine/core';
+import { IconDeviceFloppy, IconPlayerPlay, IconArrowLeft, IconArrowBackUp, IconArrowForwardUp, IconSettings } from '@tabler/icons-react';
 import {
   ReactFlow,
   Background,
@@ -25,9 +25,16 @@ import type { QuestDefinition } from '../api/generated';
 import { nodeTypes } from '../components/GraphEditor';
 import { NodePalette } from '../components/GraphEditor/NodePalette';
 import { PropertiesInspector } from '../components/GraphEditor/PropertiesInspector';
+import { QuestMetadataEditor } from '../components/QuestMetadataEditor';
+import { useHistoryState } from '../hooks/useHistoryState';
 
 let nodeId = 0;
 const getNodeId = () => `node_${nodeId++}`;
+
+interface GraphState {
+  nodes: Node[];
+  edges: Edge[];
+}
 
 const EditorContent = () => {
   const { questId } = useParams<{ questId: string }>();
@@ -36,11 +43,23 @@ const EditorContent = () => {
   const { screenToFlowPosition } = useReactFlow();
   
   const [quest, setQuest] = useState<QuestDefinition | null>(null);
-  const [nodes, setNodes] = useState<Node[]>([]);
-  const [edges, setEdges] = useState<Edge[]>([]);
+  const {
+    state: graphState,
+    setState: setGraphState,
+    undo,
+    redo,
+    canUndo,
+    canRedo,
+    resetHistory,
+  } = useHistoryState<GraphState>({ nodes: [], edges: [] });
+  
   const [selectedNode, setSelectedNode] = useState<Node | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [metadataEditorOpened, setMetadataEditorOpened] = useState(false);
+  
+  const nodes = graphState.nodes;
+  const edges = graphState.edges;
 
   useEffect(() => {
     if (questId && questId !== 'new') {
@@ -56,8 +75,10 @@ const EditorContent = () => {
       const response = await apiClient.questsQuestIdGet(questId!);
       setQuest(response.data);
       
-      setNodes(response.data.nodes as unknown as Node[] || []);
-      setEdges(response.data.edges as unknown as Edge[] || []);
+      const loadedNodes = response.data.nodes as unknown as Node[] || [];
+      const loadedEdges = response.data.edges as unknown as Edge[] || [];
+      
+      resetHistory({ nodes: loadedNodes, edges: loadedEdges });
     } catch (error) {
       notifications.show({
         title: 'Error',
@@ -78,8 +99,7 @@ const EditorContent = () => {
       data: { label: 'New Quest', config: { frequency: 'ONCE', cooldown: 0 } },
     };
 
-    setNodes([initialNode]);
-    setEdges([]);
+    resetHistory({ nodes: [initialNode], edges: [] });
     setQuest({
       id: 'new',
       nodes: [initialNode as any],
@@ -96,13 +116,23 @@ const EditorContent = () => {
   };
 
   const onNodesChange = useCallback(
-    (changes: NodeChange[]) => setNodes((nds) => applyNodeChanges(changes, nds)),
-    []
+    (changes: NodeChange[]) => {
+      setGraphState((prev) => ({
+        ...prev,
+        nodes: applyNodeChanges(changes, prev.nodes),
+      }));
+    },
+    [setGraphState]
   );
 
   const onEdgesChange = useCallback(
-    (changes: EdgeChange[]) => setEdges((eds) => applyEdgeChanges(changes, eds)),
-    []
+    (changes: EdgeChange[]) => {
+      setGraphState((prev) => ({
+        ...prev,
+        edges: applyEdgeChanges(changes, prev.edges),
+      }));
+    },
+    [setGraphState]
   );
 
   const onConnect = useCallback(
@@ -113,9 +143,12 @@ const EditorContent = () => {
         type: 'smoothstep',
         animated: true,
       };
-      setEdges((eds) => addEdge(edge, eds));
+      setGraphState((prev) => ({
+        ...prev,
+        edges: addEdge(edge, prev.edges),
+      }));
     },
-    []
+    [setGraphState]
   );
 
   const onNodeClick = useCallback((_event: React.MouseEvent, node: Node) => {
@@ -153,9 +186,12 @@ const EditorContent = () => {
         },
       };
 
-      setNodes((nds) => nds.concat(newNode));
+      setGraphState((prev) => ({
+        ...prev,
+        nodes: [...prev.nodes, newNode],
+      }));
     },
-    [screenToFlowPosition]
+    [screenToFlowPosition, setGraphState]
   );
 
   const onDragStart = useCallback((event: DragEvent, nodeType: string) => {
@@ -164,21 +200,26 @@ const EditorContent = () => {
   }, []);
 
   const handleUpdateNode = useCallback((nodeId: string, data: any) => {
-    setNodes((nds) =>
-      nds.map((node) => (node.id === nodeId ? { ...node, data } : node))
-    );
+    setGraphState((prev) => ({
+      ...prev,
+      nodes: prev.nodes.map((node) =>
+        node.id === nodeId ? { ...node, data } : node
+      ),
+    }));
     
     // Update selected node to reflect changes
     setSelectedNode((current) =>
       current?.id === nodeId ? { ...current, data } : current
     );
-  }, []);
+  }, [setGraphState]);
 
   const handleDeleteNode = useCallback((nodeId: string) => {
-    setNodes((nds) => nds.filter((node) => node.id !== nodeId));
-    setEdges((eds) => eds.filter((edge) => edge.source !== nodeId && edge.target !== nodeId));
+    setGraphState((prev) => ({
+      nodes: prev.nodes.filter((node) => node.id !== nodeId),
+      edges: prev.edges.filter((edge) => edge.source !== nodeId && edge.target !== nodeId),
+    }));
     setSelectedNode(null);
-  }, []);
+  }, [setGraphState]);
 
   const handleSave = async () => {
     if (!quest) return;
@@ -225,6 +266,10 @@ const EditorContent = () => {
     });
   };
 
+  const handleMetadataSave = (metadata: any) => {
+    setQuest((prev) => (prev ? { ...prev, metadata } : null));
+  };
+
   if (loading) {
     return (
       <Center style={{ minHeight: '100vh' }}>
@@ -253,6 +298,38 @@ const EditorContent = () => {
             <Title order={4}>{quest?.metadata?.title || 'Untitled Quest'}</Title>
           </Group>
           <Group>
+            <Tooltip label="Undo (Ctrl+Z)">
+              <ActionIcon
+                variant="subtle"
+                color="gray"
+                size="lg"
+                onClick={undo}
+                disabled={!canUndo}
+              >
+                <IconArrowBackUp size={18} />
+              </ActionIcon>
+            </Tooltip>
+            <Tooltip label="Redo (Ctrl+Y)">
+              <ActionIcon
+                variant="subtle"
+                color="gray"
+                size="lg"
+                onClick={redo}
+                disabled={!canRedo}
+              >
+                <IconArrowForwardUp size={18} />
+              </ActionIcon>
+            </Tooltip>
+            <Tooltip label="Quest Settings">
+              <ActionIcon
+                variant="subtle"
+                color="gold"
+                size="lg"
+                onClick={() => setMetadataEditorOpened(true)}
+              >
+                <IconSettings size={18} />
+              </ActionIcon>
+            </Tooltip>
             <Button
               leftSection={<IconPlayerPlay size={16} />}
               variant="light"
@@ -311,6 +388,13 @@ const EditorContent = () => {
           onDeleteNode={handleDeleteNode}
         />
       </AppShell.Aside>
+
+      <QuestMetadataEditor
+        opened={metadataEditorOpened}
+        onClose={() => setMetadataEditorOpened(false)}
+        metadata={quest?.metadata || null}
+        onSave={handleMetadataSave}
+      />
     </AppShell>
   );
 };
