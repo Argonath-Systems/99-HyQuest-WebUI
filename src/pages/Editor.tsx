@@ -33,6 +33,7 @@ import { QuestNameOverlay } from '../components/GraphEditor/QuestNameOverlay';
 import { QuestMetadataEditor } from '../components/QuestMetadataEditor';
 import { useHistoryState } from '../hooks/useHistoryState';
 import { validateQuest } from '../utils/questValidation';
+import { QuestSimulator } from '../components/GraphEditor/QuestSimulator';
 
 // Use timestamp + random for unique IDs that persist across hot reloads
 const getNodeId = () => `node_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
@@ -77,6 +78,7 @@ const EditorContent = () => {
   const [loading, setLoading] = useState(true);
   const [metadataEditorOpened, setMetadataEditorOpened] = useState(false);
   const [propertiesModalOpened, setPropertiesModalOpened] = useState(false);
+  const [simulatorOpened, setSimulatorOpened] = useState(false);
   const [initialState, setInitialState] = useState<string>('');
   const [justSwitchedQuest, setJustSwitchedQuest] = useState(false);
   
@@ -545,12 +547,8 @@ const EditorContent = () => {
     });
   };
 
-  const handleTest = async () => {
-    notifications.show({
-      title: 'Test',
-      message: 'Quest testing feature coming soon!',
-      color: 'blue',
-    });
+  const handleTest = () => {
+    setSimulatorOpened(true);
   };
 
   const handleQuestSwitch = useCallback((questId: string) => {
@@ -594,33 +592,6 @@ const EditorContent = () => {
       autoClose: 2000,
     });
   }, [questCollection, resetHistory]);
-
-  const handleAddNode = useCallback(() => {
-    const newNode: Node = {
-      id: getNodeId(),
-      type: 'stage',
-      position: { 
-        x: 100 + Math.random() * 200, 
-        y: 100 + Math.random() * 200 
-      },
-      data: { 
-        label: 'New Stage',
-        config: {},
-      },
-    };
-
-    setGraphState((prev) => ({
-      ...prev,
-      nodes: [...prev.nodes, newNode],
-    }));
-
-    notifications.show({
-      title: 'Node Added',
-      message: 'New stage node added to canvas',
-      color: 'green',
-      autoClose: 2000,
-    });
-  }, [setGraphState]);
 
   const handleMetadataSave = (metadata: any) => {
     setQuest((prev) => (prev ? { ...prev, metadata } : null));
@@ -820,6 +791,14 @@ const EditorContent = () => {
         node={selectedNode}
         onUpdate={handleUpdateNode}
         onDelete={handleDeleteNode}
+      />
+
+      <QuestSimulator
+        opened={simulatorOpened}
+        onClose={() => setSimulatorOpened(false)}
+        nodes={nodes}
+        edges={edges}
+        questTitle={quest?.metadata?.title}
       />
     </AppShell>
   );

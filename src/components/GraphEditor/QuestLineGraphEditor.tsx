@@ -15,7 +15,8 @@ import {
   type EdgeChange,
   type Connection,
   ReactFlowProvider,
-  useReactFlow,
+  Handle,
+  Position,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import { IconDeviceFloppy, IconX } from '@tabler/icons-react';
@@ -47,8 +48,19 @@ const QuestLineNodeComponent = ({ data }: any) => {
         backgroundColor: '#1a1b1e',
         minWidth: '180px',
         boxShadow: '0 4px 6px rgba(0, 0, 0, 0.3)',
+        position: 'relative',
       }}
     >
+      <Handle
+        type="target"
+        position={Position.Left}
+        style={{
+          width: '10px',
+          height: '10px',
+          backgroundColor: '#7950f2',
+          border: '2px solid #1a1b1e',
+        }}
+      />
       <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
         <div
           style={{
@@ -77,6 +89,16 @@ const QuestLineNodeComponent = ({ data }: any) => {
           </Badge>
         )}
       </Group>
+      <Handle
+        type="source"
+        position={Position.Right}
+        style={{
+          width: '10px',
+          height: '10px',
+          backgroundColor: '#7950f2',
+          border: '2px solid #1a1b1e',
+        }}
+      />
     </div>
   );
 };
@@ -91,7 +113,6 @@ const QuestLineGraphEditorContent = ({
   onClose,
   onSave,
 }: Omit<QuestLineGraphEditorProps, 'opened'>) => {
-  const { screenToFlowPosition } = useReactFlow();
   const [editedQuestLine, setEditedQuestLine] = useState<QuestLineItem | null>(questLine);
   const [nodes, setNodes] = useState<Node[]>([]);
   const [edges, setEdges] = useState<Edge[]>([]);
@@ -243,8 +264,16 @@ const QuestLineGraphEditorContent = ({
           onConnect={onConnect}
           nodeTypes={nodeTypes}
           fitView
+          fitViewOptions={{
+            padding: 0.2,
+            minZoom: 0.5,
+            maxZoom: 1.5,
+          }}
           snapToGrid
           snapGrid={[20, 20]}
+          minZoom={0.3}
+          maxZoom={2}
+          defaultViewport={{ x: 0, y: 0, zoom: 0.8 }}
           proOptions={{ hideAttribution: true }}
         >
           <Background color="#3a3a3a" gap={20} size={1} variant={BackgroundVariant.Dots} />
