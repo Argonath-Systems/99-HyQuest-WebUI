@@ -1,26 +1,107 @@
 # HyQuestUI - Implementation Tracker
 
-> **Project**: HyQuestUI (Quest Designer Frontend)  
-> **Type**: React + Vite Application  
+> **Project**: HyQuestUI (Quest Designer Frontend + Backend)  
+> **Type**: React + Vite Application + Hytale Plugin (Nitrado Web Servlet)  
 > **Specification**: [SM-20](../LordOfTheTales/specs/05-Quests/SM-20-quest-designer.md), [README.md](./README.md)  
-> **API Contract**: [swagger.yaml](./swagger.yaml)  
-> **Status**: 🔴 Not Started  
-> **Target Version**: 1.0.0
+> **API Contract**: [swagger.yaml](./swagger.yaml) (v2.0.0)  
+> **Status**: 🟡 In Progress  
+> **Target Version**: 1.0.0  
+> **Last Updated**: 2026-01-25
 
 ---
 
-## Architecture Overview
+## C4 Model: Architecture
+
+### Level 1: System Context
 
 ```
-HyQuestUI/
-├── React 18 (UI Framework)
-├── Mantine (Component Library)
-├── React Flow (Graph Editor)
-├── OpenAPI Generated Client (API)
-└── Vite (Build Tool)
+┌─────────────────────────────────────────────────────────────────┐
+│                     Lord of the Tales                           │
+│                     (Hytale Server)                              │
+│                                                                  │
+│  ┌──────────────┐         ┌──────────────┐                     │
+│  │ Quest        │         │ HyQuestUI    │                     │
+│  │ Framework    │◄────────┤ Web API      │                     │
+│  │              │         │ (Servlet)    │                     │
+│  └──────────────┘         └──────┬───────┘                     │
+│                                   │                              │
+└───────────────────────────────────┼──────────────────────────────┘
+                                    │ HTTP/REST
+                                    │ (Port 19133)
+                                    │
+                          ┌─────────▼─────────┐
+                          │                   │
+                          │   HyQuestUI       │      ┌─────────────┐
+                          │   (React App)     │◄─────┤ Quest       │
+                          │                   │      │ Designer    │
+                          │                   │      │ (Admin)     │
+                          └───────────────────┘      └─────────────┘
 ```
 
----
+**Description**: Admins use HyQuestUI to design quests visually. The React app communicates with a Nitrado Web Servlet running in the Hytale server plugin, which manages quest definitions and integrates with the Quest Framework.
+
+### Level 2: Container Diagram
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│                         HyQuestUI System                             │
+│                                                                      │
+│  ┌────────────────────────────────────────────────────────────┐    │
+│  │                    Frontend (React)                         │    │
+│  │                                                              │    │
+│  │  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐     │    │
+│  │  │ Graph Editor │  │ Quest List   │  │ Template     │     │    │
+│  │  │ (React Flow) │  │ (Mantine)    │  │ Library      │     │    │
+│  │  └──────┬───────┘  └──────┬───────┘  └──────┬───────┘     │    │
+│  │         │                  │                  │              │    │
+│  │         └──────────────────┼──────────────────┘              │    │
+│  │                            │                                 │    │
+│  │                   ┌────────▼────────┐                        │    │
+│  │                   │ API Client      │                        │    │
+│  │                   │ (OpenAPI Gen)   │                        │    │
+│  │                   └────────┬────────┘                        │    │
+│  └──────────────────────────┼─┬────────────────────────────────┘    │
+│                              │ │                                     │
+│                              │ │ REST API (JWT Auth)                │
+│                              │ │                                     │
+│  ┌─────────────────────────┬──▼─────────────────────────────────┐  │
+│  │       Backend (Hytale Plugin - Nitrado Web Servlet)          │  │
+│  │                                                                │  │
+│  │  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐       │  │
+│  │  │ Auth         │  │ Quest        │  │ Version      │       │  │
+│  │  │ Servlet      │  │ Servlet      │  │ Control      │       │  │
+│  │  └──────┬───────┘  └──────┬───────┘  └──────┬───────┘       │  │
+│  │         │                  │                  │                │  │
+│  │         └──────────────────┼──────────────────┘                │  │
+│  │                            │                                   │  │
+│  │                   ┌────────▼────────┐                          │  │
+│  │                   │ Quest Service   │                          │  │
+│  │                   │ (Business Logic)│                          │  │
+│  │                   └────────┬────────┘                          │  │
+│  │                            │                                   │  │
+│  │            ┌───────────────┼───────────────┐                  │  │
+│  │            │               │               │                   │  │
+│  │   ┌────────▼──────┐ ┌─────▼──────┐ ┌──────▼──────┐          │  │
+│  │   │ Quest         │ │ Template   │ │ Asset       │          │  │
+│  │   │ Framework     │ │ Repository │ │ Registry    │          │  │
+│  │   │ Integration   │ │            │ │             │          │  │
+│  │   └───────────────┘ └────────────┘ └─────────────┘          │  │
+│  │                                                                │  │
+│  └────────────────────────────────────────────────────────────┬──┘  │
+│                                                                │     │
+│  ┌─────────────────────────────────────────────────────────┐  │     │
+│  │                    Storage Layer                         │  │     │
+│  │                                                            │  │     │
+│  │  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐   │  │     │
+│  │  │ Quest JSON   │  │ Version      │  │ Template     │   │  │     │
+│  │  │ Files        │  │ History      │  │ Library      │   │  │     │
+│  │  │ (quests/)    │  │ (versions/)  │  │ (templates/) │   │  │     │
+│  │  └──────────────┘  └──────────────┘  └──────────────┘   │  │     │
+│  └────────────────────────────────────────────────────────────┘     │
+└─────────────────────────────────────────────────────────────────────┘
+```
+
+### Level 3: Component Diagram (Backend)
 
 ## Phase 1: Project Setup
 

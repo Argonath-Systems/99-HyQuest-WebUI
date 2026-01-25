@@ -1,0 +1,1188 @@
+openapi: 3.0.3
+info:
+  title: HyQuestUI API
+  description: API for the Hytale Quest Designer (HyQuestUI) to communicate with the Hytale Server Plugin via Nitrado Web Servlet.
+  version: 2.0.0
+  contact:
+    name: Lord of the Tales Team
+    url: https://github.com/argonathsystems/lordofthetales
+servers:
+  - url: http://localhost:19133/api/v1
+    description: Local Hytale Server Plugin
+security:
+  - BearerAuth: []
+  - ApiKeyAuth: []
+paths:
+  /auth/login:
+    post:
+      summary: Authenticate user
+      tags: [Authentication]
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, apiKey]
+              properties:
+                username:
+                  type: string
+                apiKey:
+                  type: string
+      responses:
+        '200':
+          description: Authentication successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token:
+                    type: string
+                  expiresAt:
+                    type: string
+                    format: date-time
+                  user:
+                    $ref: '#/components/schemas/User'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  
+  /auth/refresh:
+    post:
+      summary: Refresh authentication token
+      tags: [Authentication]
+      responses:
+        '200':
+          description: Token refreshed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token:
+                    type: string
+                  expiresAt:
+                    type: string
+                    format: date-time
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  
+  /auth/logout:
+    post:
+      summary: Logout and invalidate token
+      tags: [Authentication]
+      responses:
+        '204':
+          description: Logout successful
+  /quests:
+    get:
+      summary: List quests with pagination and filtering
+      tags: [Quests]
+      description: Returns a paginated list of quests with filtering and sorting options.
+      parameters:
+        - name: type
+          in: query
+          schema:
+            type: string
+            enum: [STATIC, TEMPLATE, GENERATED]
+          description: Filter by quest type
+        - name: category
+          in: query
+          schema:
+            type: array
+            items:
+              type: string
+          description: Filter by categories
+        - name: tags
+          in: query
+          schema:
+            type: array
+            items:
+              type: string
+          description: Filter by tags
+        - name: author
+          in: query
+          schema:
+            type: string
+          description: Filter by author username
+        - name: isDraft
+          in: query
+          schema:
+            type: boolean
+          description: Filter by draft status
+        - name: minLevel
+          in: query
+          schema:
+            type: integer
+          description: Minimum quest level
+        - name: maxLevel
+          in: query
+          schema:
+            type: integer
+          description: Maximum quest level
+        - name: sort
+          in: query
+          schema:
+            type: string
+            enum: [created_desc, created_asc, updated_desc, updated_asc, title_asc, title_desc]
+            default: updated_desc
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 0
+        - name: size
+          in: query
+          schema:
+            type: integer
+            default: 50
+            maximum: 100
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  content:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/QuestSummary'
+                  page:
+                    type: integer
+                  size:
+                    type: integer
+                  totalElements:
+                    type: integer
+                  totalPages:
+                    type: integer
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+        summary: Create a new quest
+        tags: [Quests]
+        requestBody:
+            required: true
+            content:
+                application/json:
+                    schema:
+                        $ref: '#/components/schemas/CreateQuestRequest'
+        responses:
+            '201':
+                description: Quest created
+                content:
+                  application/json:
+                    schema:
+                      $ref: '#/components/schemas/QuestDefinition'
+            '400':
+                $ref: '#/components/responses/BadRequest'
+            '401':
+                $ref: '#/components/responses/Unauthorized'
+            '403':
+                $ref: '#/components/responses/Forbidden'
+  
+  /quests/search:
+    get:
+      summary: Full-text search across quests
+      tags: [Quests]
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+          description: Search query (searches title, description, dialog text)
+        - name: filters
+          in: query
+          schema:
+            type: string
+          description: JSON-encoded filter object
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 0
+        - name: size
+          in: query
+          schema:
+            type: integer
+            default: 50
+      responses:
+        '200':
+          description: Search results
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  results:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/QuestSummary'
+                  totalResults:
+                    type: integer
+                  page:
+                    type: integer
+  
+  /quests/batch:
+    post:
+      summary: Batch create or update quests
+      tags: [Quests, Batch]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                operations:
+                  type: array
+                  items:
+                    oneOf:
+                      - $ref: '#/components/schemas/CreateQuestRequest'
+                      - $ref: '#/components/schemas/QuestDefinition'
+      responses:
+        '200':
+          description: Batch operation results
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  successful:
+                    type: array
+                    items:
+                      type: string
+                  failed:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        questId:
+                          type: string
+                        error:
+                          type: string
+    delete:
+      summary: Batch delete quests
+      tags: [Quests, Batch]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [questIds]
+              properties:
+                questIds:
+                  type: array
+                  items:
+                    type: string
+      responses:
+        '200':
+          description: Delete results
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  deleted:
+                    type: array
+                    items:
+                      type: string
+                  failed:
+                    type: array
+                    items:
+                      type: string
+
+  /quests/{questId}:
+    get:
+      summary: Get a quest by ID
+      tags: [Quests]
+      parameters:
+        - name: questId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: version
+          in: query
+          schema:
+            type: integer
+          description: Specific version to retrieve (defaults to latest)
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuestDefinition'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+    put:
+      summary: Update a quest
+      tags: [Quests]
+      parameters:
+        - name: questId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: If-Match
+          in: header
+          schema:
+            type: string
+          description: ETag for optimistic locking
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [definition]
+              properties:
+                definition:
+                  $ref: '#/components/schemas/QuestDefinition'
+                changeDescription:
+                  type: string
+                  description: Description of changes made
+                isDraft:
+                  type: boolean
+                  default: true
+      responses:
+        '200':
+          description: Quest updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  quest:
+                    $ref: '#/components/schemas/QuestDefinition'
+                  validation:
+                    $ref: '#/components/schemas/ValidationResult'
+        '409':
+          description: Version conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    
+    delete:
+      summary: Delete a quest
+      tags: [Quests]
+      parameters:
+        - name: questId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Quest deleted
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  
+  /quests/{questId}/versions:
+    get:
+      summary: List all versions of a quest
+      tags: [Quests, Versioning]
+      parameters:
+        - name: questId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Version history
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/QuestVersion'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  
+  /quests/{questId}/versions/{version}:
+    get:
+      summary: Get a specific version
+      tags: [Quests, Versioning]
+      parameters:
+        - name: questId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: version
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Version data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuestVersion'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    
+    post:
+      summary: Revert to a specific version
+      tags: [Quests, Versioning]
+      parameters:
+        - name: questId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: version
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                changeDescription:
+                  type: string
+      responses:
+        '200':
+          description: Reverted successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuestDefinition'
+  
+  /quests/{questId}/diff:
+    post:
+      summary: Compare two versions
+      tags: [Quests, Versioning]
+      parameters:
+        - name: questId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [fromVersion, toVersion]
+              properties:
+                fromVersion:
+                  type: integer
+                toVersion:
+                  type: integer
+      responses:
+        '200':
+          description: Version diff
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  additions:
+                    type: array
+                    items:
+                      type: object
+                  deletions:
+                    type: array
+                    items:
+                      type: object
+                  modifications:
+                    type: array
+                    items:
+                      type: object
+  
+  /quests/{questId}/publish:
+    post:
+      summary: Publish a quest (make it live)
+      tags: [Quests]
+      parameters:
+        - name: questId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                changeDescription:
+                  type: string
+      responses:
+        '200':
+          description: Quest published
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuestDefinition'
+        '400':
+          description: Quest has validation errors
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationResult'
+
+  /templates:
+    get:
+      summary: List quest templates
+      tags: [Templates]
+      parameters:
+        - name: category
+          in: query
+          schema:
+            type: string
+        - name: tags
+          in: query
+          schema:
+            type: array
+            items:
+              type: string
+      responses:
+        '200':
+          description: Template list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/QuestTemplate'
+    
+    post:
+      summary: Save current quest as template
+      tags: [Templates]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, questDefinition]
+              properties:
+                name:
+                  type: string
+                description:
+                  type: string
+                category:
+                  type: string
+                tags:
+                  type: array
+                  items:
+                    type: string
+                questDefinition:
+                  $ref: '#/components/schemas/QuestDefinition'
+                parameters:
+                  type: array
+                  description: Template parameters that can be customized
+                  items:
+                    type: object
+                    properties:
+                      name:
+                        type: string
+                      type:
+                        type: string
+                        enum: [string, integer, item, entity, location]
+                      defaultValue:
+                        type: string
+      responses:
+        '201':
+          description: Template created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuestTemplate'
+  
+  /templates/{templateId}:
+    get:
+      summary: Get template details
+      tags: [Templates]
+      parameters:
+        - name: templateId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Template data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuestTemplate'
+    
+    delete:
+      summary: Delete a template
+      tags: [Templates]
+      parameters:
+        - name: templateId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Template deleted
+  
+  /templates/{templateId}/instantiate:
+    post:
+      summary: Create quest from template
+      tags: [Templates]
+      parameters:
+        - name: templateId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                questId:
+                  type: string
+                  description: ID for the new quest
+                parameters:
+                  type: object
+                  description: Parameter overrides matching template parameter names
+      responses:
+        '201':
+          description: Quest created from template
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuestDefinition'
+  
+  /validate:
+    post:
+      summary: Validate quest logic
+      tags: [Validation]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuestDefinition'
+      responses:
+        '200':
+          description: Validation result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationResult'
+  
+  /debug/assign:
+    post:
+      summary: Assign a quest to a player for testing
+      tags: [Debug]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [questId, playerName]
+              properties:
+                questId:
+                  type: string
+                playerName:
+                  type: string
+      responses:
+        '200':
+          description: Quest assigned
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+  
+  /debug/simulate:
+    post:
+      summary: Run quest simulation
+      tags: [Debug]
+      description: Simulate quest progression with mock player data
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [questId]
+              properties:
+                questId:
+                  type: string
+                playerMockData:
+                  type: object
+                  properties:
+                    level:
+                      type: integer
+                    inventory:
+                      type: array
+                      items:
+                        type: object
+                        properties:
+                          item:
+                            type: string
+                          quantity:
+                            type: integer
+                    location:
+                      type: object
+                      properties:
+                        x:
+                          type: number
+                        y:
+                          type: number
+                        z:
+                          type: number
+                    factionStandings:
+                      type: object
+                      additionalProperties:
+                        type: integer
+      responses:
+        '200':
+          description: Simulation results
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  executionLog:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        step:
+                          type: integer
+                        event:
+                          type: string
+                        details:
+                          type: string
+                  warnings:
+                    type: array
+                    items:
+                      type: string
+                  errors:
+                    type: array
+                    items:
+                      type: string
+                  finalState:
+                    type: object
+    get:
+      summary: Get game asset (icon/texture)
+      parameters:
+        - name: namespace
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: name
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The asset image
+          content:
+            image/png:
+              schema:
+                type: string
+                format: binary
+
+  /debug/assign:
+    post:
+      summary: Assign a quest to a player for testing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                questId:
+                  type: string
+                playerName:
+                  type: string
+      responses:
+        '200':
+          description: Quest assigned
+
+  /status:
+    get:
+      summary: Get server status
+      responses:
+        '200':
+          description: Server status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServerStatus'
+
+  /quest-lines:
+    get:
+      summary: List all quest lines (Storylines)
+      responses:
+        '200':
+          description: List of quest lines
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/QuestLine'
+
+  /registry/items:
+    get:
+      summary: Get registered items
+      responses:
+        '200':
+          description: List of game items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RegistryEntry'
+
+  /registry/entities:
+    get:
+      summary: Get registered entities
+      responses:
+        '200':
+          description: List of game entities
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RegistryEntry'
+
+  /validate:
+    post:
+      summary: Validate quest logic
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuestDefinition'
+      responses:
+        '200':
+          description: Validation result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationResult'
+
+  /configuration:
+    get:
+      summary: Get editor configuration
+      description: Retrieves server-defined configuration including available quest types, categories, component definitions (Objectives, Conditions, Rewards), and templates.
+      responses:
+        '200':
+          description: Editor configuration
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EditorConfiguration'
+
+components:
+  schemas:
+    EditorConfiguration:
+      type: object
+      properties:
+        questTypes:
+          type: array
+          description: Available quest types (e.g., MAIN, SIDE, DAILY)
+          items:
+            $ref: '#/components/schemas/ConfigOption'
+        questCategories:
+          type: array
+          description: Available categories (e.g., COMBAT, EXPLORATION)
+          items:
+            $ref: '#/components/schemas/ConfigOption'
+        objectiveTypes:
+          type: array
+          description: Registred objective types with their config schema
+          items:
+            $ref: '#/components/schemas/ComponentDefinition'
+        conditionTypes:
+          type: array
+          description: Registred condition types (used for Quest prerequisites, Dialog options, Node branching)
+          items:
+            $ref: '#/components/schemas/ComponentDefinition'
+        rewardTypes:
+          type: array
+          description: Registred reward types
+          items:
+            $ref: '#/components/schemas/ComponentDefinition'
+    
+    ConfigOption:
+      type: object
+      properties:
+        id: 
+          type: string
+        label:
+          type: string
+        color:
+          type: string
+
+    ComponentDefinition:
+      type: object
+      properties:
+        type:
+          type: string
+          description: The internal ID of the component type (e.g., "kill_mob")
+        label:
+          type: string
+          description: Display name (e.g., "Kill Mob")
+        description:
+          type: string
+        icon:
+          type: string
+        schema:
+          type: object
+          description: JSON Schema describing the configuration fields required for this component
+
+    ServerStatus:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [READY, LOADING, ERROR]
+        version:
+          type: string
+        activeQuests:
+          type: integer
+        onlinePlayers:
+          type: integer
+
+    QuestSummary:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        category:
+          type: string
+        type:
+          type: string
+          enum: [STATIC, TEMPLATE, GENERATED]
+
+    CreateQuestRequest:
+        type: object
+        properties:
+            id:
+                type: string
+            title:
+                type: string
+            type:
+                type: string
+                enum: [STATIC, TEMPLATE]
+
+    QuestLine:
+      type: object
+      description: Represents a macro story line or campaign
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        quests:
+          type: array
+          items:
+            type: string
+            description: IDs of quests in this line
+
+    QuestTemplate:
+      type: object
+      description: A definition for procedural generation
+      properties:
+        id:
+          type: string
+        baseWeight:
+          type: number
+        cooldownMinutes:
+          type: integer
+        levelRange:
+          type: array
+          items:
+            type: integer
+          minItems: 2
+          maxItems: 2
+        flavorConfig:
+          type: object
+        definition:
+          $ref: '#/components/schemas/QuestDefinition'
+
+    QuestDefinition:
+      type: object
+      description: The full JSON definition of a quest (compatible with React Flow and Quest Framework)
+      properties:
+        id:
+          type: string
+        nodes:
+          type: array
+          items:
+             oneOf:
+               - $ref: '#/components/schemas/GraphNode'
+               - $ref: '#/components/schemas/DialogNode'
+        edges:
+          type: array
+          items:
+            $ref: '#/components/schemas/GraphEdge'
+        metadata:
+          type: object
+          properties:
+            title:
+              type: string
+            description:
+              type: string
+            frequency:
+              type: string
+              enum: [ONCE, DAILY, WEEKLY, REPEATABLE]
+            cooldown:
+              type: integer
+              description: In minutes
+            category:
+              type: string
+            type:
+              type: string
+            prerequisites:
+              type: array
+              description: Global conditions required to start this quest
+              items:
+                $ref: '#/components/schemas/ConditionConfig'
+
+    ConditionConfig:
+        type: object
+        properties:
+            type:
+                type: string
+                description: ID of the condition type (from /configuration)
+            config:
+                type: object
+                description: Configuration matching the type's schema
+
+    GraphNode:
+      type: object
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+          enum: [questRoot, stage, objective, reward, condition, trigger]
+        position:
+          type: object
+          properties:
+            x:
+              type: number
+            y:
+              type: number
+        data:
+          type: object
+          description: Flexible payload depending on type. Contains 'config' object matching the ComponentDefinition schema.
+          properties:
+             label:
+               type: string
+             config:
+               type: object
+    
+    DialogNode:
+        allOf:
+            - $ref: '#/components/schemas/GraphNode'
+            - type: object
+              properties:
+                  type: 
+                    const: dialog
+                  data:
+                      type: object
+                      properties:
+                          speakerId:
+                              type: string
+                              description: NPC Entity ID
+                          text:
+                              type: string
+                              description: The dialog content
+                          options:
+                              type: array
+                              items:
+                                  type: object
+                                  properties:
+                                      id:
+                                          type: string
+                                      text:
+                                          type: string
+                                      condition:
+                                          $ref: '#/components/schemas/ConditionConfig'
+                                      nextInfo:
+                                          type: string
+                                          description: Context for the edge connection
+    
+    GraphEdge:
+        type: object
+        properties:
+            id:
+                type: string
+            source:
+                type: string
+            target:
+                type: string
+            type:
+                type: string
+            label:
+                type: string
+
+    RegistryEntry:
+      type: object
+      properties:
+        id:
+          type: string
+          example: "hytale:sword"
+        name:
+          type: string
+          example: "Iron Sword"
+        icon:
+          type: string
+          nullable: true
+
+    ValidationResult:
+      type: object
+      properties:
+        valid:
+          type: boolean
+        errors:
+          type: array
+          items:
+            type: string
