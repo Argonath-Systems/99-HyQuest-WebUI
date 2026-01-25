@@ -1,5 +1,5 @@
 import axios, { type AxiosInstance, type AxiosError } from 'axios';
-import { Configuration, DefaultApi } from './generated';
+import { Configuration, DefaultApi, QuestsGetTypeEnum } from './generated';
 import type { AuthLoginPostRequest, CreateQuestRequest, TemplatesPostRequest, DebugSimulatePostRequest, QuestDefinition } from './generated';
 import { ENV, isPublicMode } from '../config/environment';
 import { mockApiClient } from './mockApi';
@@ -92,7 +92,7 @@ export const apiClient = {
     const api = createRealApiClient();
     // Real API signature: questsGet(type?, category?, tags?, search?, minLevel?, maxLevel?, author?, isDraft?, page?, pageSize?, sort?)
     return api.questsGet(
-      type,             // type
+      type as QuestsGetTypeEnum | undefined,             // type
       undefined,        // category
       undefined,        // tags
       search,           // search

@@ -13,13 +13,10 @@
 
 
 // May contain unused imports in some cases
-// @ts-expect-error -- May contain unused imports in some cases
 import type { ComponentDefinition } from './component-definition';
 // May contain unused imports in some cases
-// @ts-expect-error -- May contain unused imports in some cases
 import type { ConfigOption } from './config-option';
 // May contain unused imports in some cases
-// @ts-expect-error -- May contain unused imports in some cases
 import type { EditorConfigurationValidationRules } from './editor-configuration-validation-rules';
 
 export interface EditorConfiguration {

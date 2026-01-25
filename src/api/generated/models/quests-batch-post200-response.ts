@@ -13,7 +13,6 @@
 
 
 // May contain unused imports in some cases
-// @ts-expect-error -- May contain unused imports in some cases
 import type { QuestsBatchPost200ResponseFailedInner } from './quests-batch-post200-response-failed-inner';
 
 export interface QuestsBatchPost200Response {

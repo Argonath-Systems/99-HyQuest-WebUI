@@ -13,7 +13,6 @@
 
 
 // May contain unused imports in some cases
-// @ts-expect-error -- May contain unused imports in some cases
 import type { QuestAnalyticsPlayerRatings } from './quest-analytics-player-ratings';
 
 export interface QuestAnalytics {

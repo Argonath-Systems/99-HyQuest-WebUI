@@ -13,7 +13,6 @@
 
 
 // May contain unused imports in some cases
-// @ts-expect-error -- May contain unused imports in some cases
 import type { QuestsQuestIdDiffPost200ResponseChangesInner } from './quests-quest-id-diff-post200-response-changes-inner';
 
 export interface QuestsQuestIdDiffPost200Response {

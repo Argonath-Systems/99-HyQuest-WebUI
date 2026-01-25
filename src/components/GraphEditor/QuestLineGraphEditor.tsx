@@ -38,7 +38,7 @@ interface QuestLineGraphEditorProps {
 }
 
 // Custom node component for quest nodes in the quest line graph
-const QuestLineNodeComponent = ({ data }: { data: { title: string; id: string; nodeCount: number } }) => {
+const QuestLineNodeComponent = ({ data }: { data: { title: string; id: string; nodeCount: number; description?: string; level?: number } }) => {
   return (
     <div
       style={{

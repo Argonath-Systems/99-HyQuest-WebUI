@@ -98,7 +98,7 @@ export class Configuration {
         this.baseOptions = {
             ...param.baseOptions,
             headers: {
-                ...param.baseOptions?.headers,
+                ...(param.baseOptions?.headers || {}),
             },
         };
         this.formDataCtor = param.formDataCtor;

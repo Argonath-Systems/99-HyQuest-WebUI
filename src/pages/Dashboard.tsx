@@ -30,10 +30,6 @@ export const Dashboard = () => {
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
 
-  useEffect(() => {
-    loadQuests();
-  }, [page, search, typeFilter, loadQuests]);
-
   const loadQuests = useCallback(async () => {
     try {
       setLoading(true);
@@ -61,6 +57,10 @@ export const Dashboard = () => {
       setLoading(false);
     }
   }, [page, search, typeFilter]);
+
+  useEffect(() => {
+    loadQuests();
+  }, [page, search, typeFilter, loadQuests]);
 
   const handleCreateQuest = () => {
     navigate('/editor/new');

@@ -26,7 +26,9 @@ export const NodePropertiesModal = ({
   const [loadingResources, setLoadingResources] = useState(false);
   
   // Form fields for different node types
-  const [formFields, setFormFields] = useState<Record<string, unknown>>({});
+  // Using any to allow flexible property access - values are safely coerced at usage points
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const [formFields, setFormFields] = useState<Record<string, any>>({});
 
   useEffect(() => {
     if (node) {

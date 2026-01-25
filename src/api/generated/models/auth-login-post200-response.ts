@@ -13,7 +13,6 @@
 
 
 // May contain unused imports in some cases
-// @ts-expect-error -- May contain unused imports in some cases
 import type { UserInfo } from './user-info';
 
 export interface AuthLoginPost200Response {

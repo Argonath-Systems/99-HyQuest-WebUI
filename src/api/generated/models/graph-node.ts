@@ -13,10 +13,8 @@
 
 
 // May contain unused imports in some cases
-// @ts-expect-error -- May contain unused imports in some cases
 import type { GraphNodeData } from './graph-node-data';
 // May contain unused imports in some cases
-// @ts-expect-error -- May contain unused imports in some cases
 import type { GraphNodePosition } from './graph-node-position';
 
 export interface GraphNode {

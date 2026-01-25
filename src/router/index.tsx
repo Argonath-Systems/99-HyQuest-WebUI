@@ -1,6 +1,5 @@
 import { createBrowserRouter, RouterProvider, Navigate } from 'react-router-dom';
 import { Editor } from '../pages/Editor';
-import { Editor } from '../pages/Editor';
 import { Login } from '../pages/Login';
 import { NotFound } from '../pages/NotFound';
 import { getAuthToken } from '../api/client';

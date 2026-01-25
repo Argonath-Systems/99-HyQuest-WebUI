@@ -82,18 +82,18 @@ export const QuestLineModal = ({
                           <IconCircleCheck size={16} color="#51cf66" />
                         )}
                       </Group>
-                      {quest.metadata?.description && (
+                      {Boolean(quest.metadata?.description) && (
                         <Text size="xs" c="dimmed" lineClamp={2}>
-                          {quest.metadata.description}
+                          {(quest.metadata?.description as string) || ''}
                         </Text>
                       )}
                       <Group gap="xs">
                         <Badge size="xs" variant="light" color="blue">
                           {quest.nodeCount} nodes
                         </Badge>
-                        {quest.metadata?.level && (
+                        {Boolean(quest.metadata?.level) && (
                           <Badge size="xs" variant="light" color="orange">
-                            Level {quest.metadata.level}
+                            Level {(quest.metadata?.level as number) || 0}
                           </Badge>
                         )}
                       </Group>
@@ -127,18 +127,18 @@ export const QuestLineModal = ({
                       <Text size="sm" fw={600}>{quest.title}</Text>
                     </Group>
                   </Group>
-                  {quest.metadata?.description && (
+                  {Boolean(quest.metadata?.description) && (
                     <Text size="xs" c="dimmed" lineClamp={2}>
-                      {quest.metadata.description}
+                      {(quest.metadata?.description as string) || ''}
                     </Text>
                   )}
                   <Group gap="xs">
                     <Badge size="xs" variant="light" color="blue">
                       {quest.nodeCount} nodes
                     </Badge>
-                    {quest.metadata?.level && (
+                    {Boolean(quest.metadata?.level) && (
                       <Badge size="xs" variant="light" color="orange">
-                        Level {quest.metadata.level}
+                        Level {(quest.metadata?.level as number) || 0}
                       </Badge>
                     )}
                   </Group>

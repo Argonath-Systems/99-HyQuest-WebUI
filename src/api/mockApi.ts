@@ -10,6 +10,7 @@ import type {
   QuestVersion,
   GraphNode,
 } from './generated';
+import { QuestSummaryTypeEnum } from './generated';
 
 // In-memory storage for public mode
 const mockQuests: Map<string, QuestDefinition> = new Map();
@@ -48,7 +49,6 @@ const initializeMockData = () => {
         source: 'root',
         target: 'stage_1',
         type: 'smoothstep',
-        animated: true,
       },
     ],
     metadata: {
@@ -134,9 +134,8 @@ export const mockApiClient = {
     const summaries: QuestSummary[] = quests.map(q => ({
       id: q.id!,
       title: q.metadata?.title || 'Untitled',
-      description: q.metadata?.description || '',
-      type: q.metadata?.type as string,
-      status: q.metadata?.isDraft ? 'DRAFT' : 'PUBLISHED',
+      category: q.metadata?.category as string,
+      type: q.metadata?.type as QuestSummaryTypeEnum,
       createdAt: q.metadata?.createdAt,
       updatedAt: q.metadata?.updatedAt,
     }));
@@ -326,8 +325,9 @@ export const mockApiClient = {
   },
 
   // Versions
-  async getVersions() {
+  async getVersions(questId: string) {
     await new Promise(resolve => setTimeout(resolve, 300));
+    console.log('Getting versions for quest:', questId);
     
     const versions: QuestVersion[] = [
       {

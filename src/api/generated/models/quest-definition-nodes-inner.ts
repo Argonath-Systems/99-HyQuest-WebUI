@@ -13,19 +13,9 @@
 
 
 // May contain unused imports in some cases
-// @ts-expect-error -- May contain unused imports in some cases
 import type { DialogNode } from './dialog-node';
 // May contain unused imports in some cases
-// @ts-expect-error -- May contain unused imports in some cases
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-import type { DialogNodeAllOfData } from './dialog-node-all-of-data';
-// May contain unused imports in some cases
-// @ts-expect-error -- May contain unused imports in some cases
 import type { GraphNode } from './graph-node';
-// May contain unused imports in some cases
-// @ts-expect-error -- May contain unused imports in some cases
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-import type { GraphNodePosition } from './graph-node-position';
 
 /**
  * @type QuestDefinitionNodesInner

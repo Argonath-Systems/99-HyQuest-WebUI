@@ -34,18 +34,18 @@ export const PropertiesInspector = ({ selectedNode, onUpdateNode, onDeleteNode }
       const config = (data.config || {}) as Record<string, unknown>;
       
       form.setValues({
-        label: data.label || '',
-        description: config.description || '',
-        type: config.type || '',
-        target: config.target || '',
-        count: config.count || 1,
-        amount: config.amount || 0,
-        frequency: config.frequency || 'ONCE',
-        cooldown: config.cooldown || 0,
-        speakerId: config.speakerId || '',
-        text: config.text || '',
-        requirement: config.requirement || '',
-        event: config.event || '',
+        label: (data.label as string) || '',
+        description: (config.description as string) || '',
+        type: (config.type as string) || '',
+        target: (config.target as string) || '',
+        count: (config.count as number) || 1,
+        amount: (config.amount as number) || 0,
+        frequency: (config.frequency as string) || 'ONCE',
+        cooldown: (config.cooldown as number) || 0,
+        speakerId: (config.speakerId as string) || '',
+        text: (config.text as string) || '',
+        requirement: (config.requirement as string) || '',
+        event: (config.event as string) || '',
       });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps

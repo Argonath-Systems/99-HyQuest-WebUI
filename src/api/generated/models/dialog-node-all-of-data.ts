@@ -13,7 +13,6 @@
 
 
 // May contain unused imports in some cases
-// @ts-expect-error -- May contain unused imports in some cases
 import type { DialogNodeAllOfDataOptions } from './dialog-node-all-of-data-options';
 
 export interface DialogNodeAllOfData {
