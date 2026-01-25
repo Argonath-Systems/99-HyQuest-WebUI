@@ -6,14 +6,23 @@
       "description": "A comprehensive NPC dialog system example showing Barliman Butterbur, the innkeeper at The Prancing Pony in Bree. Demonstrates branching conversations, reputation checks, item trading, and quest hooks.",
       "level": 1,
       "category": "Dialog Example",
-      "tags": ["npc", "dialog", "example", "tutorial", "branching"],
+      "tags": [
+        "npc",
+        "dialog",
+        "example",
+        "tutorial",
+        "branching"
+      ],
       "estimatedDuration": 300
     },
     "nodes": [
       {
         "id": "root",
         "type": "questRoot",
-        "position": { "x": 400, "y": 50 },
+        "position": {
+          "x": 560,
+          "y": 70
+        },
         "data": {
           "label": "Innkeeper Dialog System",
           "config": {
@@ -25,8 +34,11 @@
       {
         "id": "stage_greeting",
         "type": "stage",
-        "position": { "x": 400, "y": 150 },
-        "data": { 
+        "position": {
+          "x": 560,
+          "y": 210
+        },
+        "data": {
           "label": "Greet the Innkeeper",
           "description": "Approach Barliman Butterbur at The Prancing Pony"
         }
@@ -34,7 +46,10 @@
       {
         "id": "dialog_greeting",
         "type": "dialog",
-        "position": { "x": 400, "y": 250 },
+        "position": {
+          "x": 560,
+          "y": 350
+        },
         "data": {
           "label": "Barliman: Welcome!",
           "config": {
@@ -42,11 +57,26 @@
             "speakerId": "npc_barliman_butterbur",
             "text": "Welcome to The Prancing Pony, traveler! I'm Barliman Butterbur, keeper of this fine establishment. What can I do for you today?",
             "options": [
-              { "text": "I'd like a room for the night.", "nextNode": "dialog_room" },
-              { "text": "Tell me about Bree.", "nextNode": "dialog_bree_info" },
-              { "text": "Any rumors or news?", "nextNode": "dialog_rumors" },
-              { "text": "Do you have work available?", "nextNode": "dialog_work" },
-              { "text": "I'm just browsing.", "nextNode": "dialog_goodbye" }
+              {
+                "text": "I'd like a room for the night.",
+                "nextNode": "dialog_room"
+              },
+              {
+                "text": "Tell me about Bree.",
+                "nextNode": "dialog_bree_info"
+              },
+              {
+                "text": "Any rumors or news?",
+                "nextNode": "dialog_rumors"
+              },
+              {
+                "text": "Do you have work available?",
+                "nextNode": "dialog_work"
+              },
+              {
+                "text": "I'm just browsing.",
+                "nextNode": "dialog_goodbye"
+              }
             ]
           }
         }
@@ -54,7 +84,10 @@
       {
         "id": "dialog_room",
         "type": "dialog",
-        "position": { "x": 100, "y": 400 },
+        "position": {
+          "x": 140,
+          "y": 560
+        },
         "data": {
           "label": "Barliman: Room Request",
           "config": {
@@ -62,9 +95,18 @@
             "speakerId": "npc_barliman_butterbur",
             "text": "A room, eh? I've got a cozy one available. That'll be 10 gold coins for the night, including breakfast. Interested?",
             "options": [
-              { "text": "[Pay 10 gold] I'll take it.", "nextNode": "check_gold_room" },
-              { "text": "That's too expensive.", "nextNode": "dialog_expensive" },
-              { "text": "Let me think about it.", "nextNode": "dialog_greeting" }
+              {
+                "text": "[Pay 10 gold] I'll take it.",
+                "nextNode": "check_gold_room"
+              },
+              {
+                "text": "That's too expensive.",
+                "nextNode": "dialog_expensive"
+              },
+              {
+                "text": "Let me think about it.",
+                "nextNode": "dialog_greeting"
+              }
             ]
           }
         }
@@ -72,7 +114,10 @@
       {
         "id": "check_gold_room",
         "type": "condition",
-        "position": { "x": 100, "y": 550 },
+        "position": {
+          "x": 140,
+          "y": 770
+        },
         "data": {
           "label": "Check Gold for Room",
           "config": {
@@ -85,7 +130,10 @@
       {
         "id": "dialog_room_success",
         "type": "dialog",
-        "position": { "x": 100, "y": 700 },
+        "position": {
+          "x": 140,
+          "y": 980
+        },
         "data": {
           "label": "Barliman: Room Confirmed",
           "config": {
@@ -93,7 +141,10 @@
             "speakerId": "npc_barliman_butterbur",
             "text": "Excellent! Room 7 is yours. Head upstairs, second door on the left. Sleep well, friend!",
             "options": [
-              { "text": "Thank you!", "nextNode": "reward_room" }
+              {
+                "text": "Thank you!",
+                "nextNode": "reward_room"
+              }
             ]
           }
         }
@@ -101,7 +152,10 @@
       {
         "id": "dialog_insufficient_gold",
         "type": "dialog",
-        "position": { "x": 300, "y": 700 },
+        "position": {
+          "x": 420,
+          "y": 980
+        },
         "data": {
           "label": "Barliman: Not Enough Gold",
           "config": {
@@ -109,8 +163,14 @@
             "speakerId": "npc_barliman_butterbur",
             "text": "I'm afraid you don't have enough coin for a room. Perhaps you could help out around the inn to earn some?",
             "options": [
-              { "text": "What kind of work?", "nextNode": "dialog_work" },
-              { "text": "I'll come back later.", "nextNode": "dialog_goodbye" }
+              {
+                "text": "What kind of work?",
+                "nextNode": "dialog_work"
+              },
+              {
+                "text": "I'll come back later.",
+                "nextNode": "dialog_goodbye"
+              }
             ]
           }
         }
@@ -118,7 +178,10 @@
       {
         "id": "dialog_expensive",
         "type": "dialog",
-        "position": { "x": 100, "y": 900 },
+        "position": {
+          "x": 140,
+          "y": 1260
+        },
         "data": {
           "label": "Barliman: Price Discussion",
           "config": {
@@ -126,8 +189,14 @@
             "speakerId": "npc_barliman_butterbur",
             "text": "Too expensive? Well, it includes a hot meal and warm fire! But if you're short on coin, I might have some work that needs doing...",
             "options": [
-              { "text": "Tell me about this work.", "nextNode": "dialog_work" },
-              { "text": "I'll manage without a room.", "nextNode": "dialog_goodbye" }
+              {
+                "text": "Tell me about this work.",
+                "nextNode": "dialog_work"
+              },
+              {
+                "text": "I'll manage without a room.",
+                "nextNode": "dialog_goodbye"
+              }
             ]
           }
         }
@@ -135,7 +204,10 @@
       {
         "id": "dialog_bree_info",
         "type": "dialog",
-        "position": { "x": 700, "y": 400 },
+        "position": {
+          "x": 980,
+          "y": 560
+        },
         "data": {
           "label": "Barliman: About Bree",
           "config": {
@@ -143,9 +215,18 @@
             "speakerId": "npc_barliman_butterbur",
             "text": "Bree is a fine town, it is! We're at the crossroads of the East-West Road and the North Road. Folks from all over pass through here - Men, Hobbits, and sometimes even stranger folk!",
             "options": [
-              { "text": "Where can I find supplies?", "nextNode": "dialog_supplies" },
-              { "text": "Any places of interest?", "nextNode": "dialog_places" },
-              { "text": "Thanks for the information.", "nextNode": "dialog_greeting" }
+              {
+                "text": "Where can I find supplies?",
+                "nextNode": "dialog_supplies"
+              },
+              {
+                "text": "Any places of interest?",
+                "nextNode": "dialog_places"
+              },
+              {
+                "text": "Thanks for the information.",
+                "nextNode": "dialog_greeting"
+              }
             ]
           }
         }
@@ -153,7 +234,10 @@
       {
         "id": "dialog_supplies",
         "type": "dialog",
-        "position": { "x": 700, "y": 600 },
+        "position": {
+          "x": 980,
+          "y": 840
+        },
         "data": {
           "label": "Barliman: Supplies",
           "config": {
@@ -161,7 +245,10 @@
             "speakerId": "npc_barliman_butterbur",
             "text": "For general goods, see old Bill Ferny at the market. For weapons and armor, there's a smithy on the south side. And if you need potions or herbs, the healer's shop is near the gate.",
             "options": [
-              { "text": "Very helpful, thank you!", "nextNode": "dialog_greeting" }
+              {
+                "text": "Very helpful, thank you!",
+                "nextNode": "dialog_greeting"
+              }
             ]
           }
         }
@@ -169,7 +256,10 @@
       {
         "id": "dialog_places",
         "type": "dialog",
-        "position": { "x": 900, "y": 600 },
+        "position": {
+          "x": 1260,
+          "y": 840
+        },
         "data": {
           "label": "Barliman: Points of Interest",
           "config": {
@@ -177,7 +267,10 @@
             "speakerId": "npc_barliman_butterbur",
             "text": "Well, there's the town hall where the council meets. The stables if you need a horse. And if you're brave, the Old Forest lies to the east - but I wouldn't recommend wandering there alone!",
             "options": [
-              { "text": "I'll keep that in mind.", "nextNode": "dialog_greeting" }
+              {
+                "text": "I'll keep that in mind.",
+                "nextNode": "dialog_greeting"
+              }
             ]
           }
         }
@@ -185,7 +278,10 @@
       {
         "id": "dialog_rumors",
         "type": "dialog",
-        "position": { "x": 400, "y": 400 },
+        "position": {
+          "x": 560,
+          "y": 560
+        },
         "data": {
           "label": "Barliman: Rumors",
           "config": {
@@ -193,9 +289,18 @@
             "speakerId": "npc_barliman_butterbur",
             "text": "Rumors? Oh, I hear plenty in this line of work! Strange riders have been spotted on the roads lately - folk in black, asking questions. Makes a body uneasy, it does.",
             "options": [
-              { "text": "What were they asking about?", "nextNode": "dialog_riders_detail" },
-              { "text": "Anything else?", "nextNode": "dialog_more_rumors" },
-              { "text": "Interesting... anything else I should know?", "nextNode": "dialog_greeting" }
+              {
+                "text": "What were they asking about?",
+                "nextNode": "dialog_riders_detail"
+              },
+              {
+                "text": "Anything else?",
+                "nextNode": "dialog_more_rumors"
+              },
+              {
+                "text": "Interesting... anything else I should know?",
+                "nextNode": "dialog_greeting"
+              }
             ]
           }
         }
@@ -203,7 +308,10 @@
       {
         "id": "dialog_riders_detail",
         "type": "dialog",
-        "position": { "x": 400, "y": 600 },
+        "position": {
+          "x": 560,
+          "y": 840
+        },
         "data": {
           "label": "Barliman: Black Riders",
           "config": {
@@ -211,7 +319,10 @@
             "speakerId": "npc_barliman_butterbur",
             "text": "They were asking about Hobbits, particularly any from the Shire. Can't imagine why. But between you and me, something's not right about those riders. Best to avoid them if you can.",
             "options": [
-              { "text": "I'll be careful. Thanks for the warning.", "nextNode": "dialog_greeting" }
+              {
+                "text": "I'll be careful. Thanks for the warning.",
+                "nextNode": "dialog_greeting"
+              }
             ]
           }
         }
@@ -219,7 +330,10 @@
       {
         "id": "dialog_more_rumors",
         "type": "dialog",
-        "position": { "x": 600, "y": 600 },
+        "position": {
+          "x": 840,
+          "y": 840
+        },
         "data": {
           "label": "Barliman: More News",
           "config": {
@@ -227,7 +341,10 @@
             "speakerId": "npc_barliman_butterbur",
             "text": "Well, there's talk of trouble brewing in the south. Some say orcs have been seen near the borders of Rohan. And the mountain passes are becoming dangerous with winter approaching.",
             "options": [
-              { "text": "Troubling times indeed.", "nextNode": "dialog_greeting" }
+              {
+                "text": "Troubling times indeed.",
+                "nextNode": "dialog_greeting"
+              }
             ]
           }
         }
@@ -235,7 +352,10 @@
       {
         "id": "dialog_work",
         "type": "dialog",
-        "position": { "x": 400, "y": 1100 },
+        "position": {
+          "x": 560,
+          "y": 1540
+        },
         "data": {
           "label": "Barliman: Available Work",
           "config": {
@@ -243,10 +363,22 @@
             "speakerId": "npc_barliman_butterbur",
             "text": "I do have a few tasks that need attention. The cellar needs organizing, I'm running low on firewood, and there's a delivery that needs to be made to Archet. What sounds good to you?",
             "options": [
-              { "text": "I'll organize the cellar.", "nextNode": "trigger_cellar_quest" },
-              { "text": "I can gather firewood.", "nextNode": "trigger_firewood_quest" },
-              { "text": "I'll make the delivery to Archet.", "nextNode": "trigger_delivery_quest" },
-              { "text": "Maybe later.", "nextNode": "dialog_goodbye" }
+              {
+                "text": "I'll organize the cellar.",
+                "nextNode": "trigger_cellar_quest"
+              },
+              {
+                "text": "I can gather firewood.",
+                "nextNode": "trigger_firewood_quest"
+              },
+              {
+                "text": "I'll make the delivery to Archet.",
+                "nextNode": "trigger_delivery_quest"
+              },
+              {
+                "text": "Maybe later.",
+                "nextNode": "dialog_goodbye"
+              }
             ]
           }
         }
@@ -254,7 +386,10 @@
       {
         "id": "trigger_cellar_quest",
         "type": "trigger",
-        "position": { "x": 200, "y": 1250 },
+        "position": {
+          "x": 280,
+          "y": 1750
+        },
         "data": {
           "label": "Start: Cellar Organization",
           "config": {
@@ -266,7 +401,10 @@
       {
         "id": "trigger_firewood_quest",
         "type": "trigger",
-        "position": { "x": 400, "y": 1250 },
+        "position": {
+          "x": 560,
+          "y": 1750
+        },
         "data": {
           "label": "Start: Firewood Collection",
           "config": {
@@ -278,7 +416,10 @@
       {
         "id": "trigger_delivery_quest",
         "type": "trigger",
-        "position": { "x": 600, "y": 1250 },
+        "position": {
+          "x": 840,
+          "y": 1750
+        },
         "data": {
           "label": "Start: Archet Delivery",
           "config": {
@@ -290,7 +431,10 @@
       {
         "id": "dialog_goodbye",
         "type": "dialog",
-        "position": { "x": 1000, "y": 400 },
+        "position": {
+          "x": 1400,
+          "y": 560
+        },
         "data": {
           "label": "Barliman: Farewell",
           "config": {
@@ -298,7 +442,10 @@
             "speakerId": "npc_barliman_butterbur",
             "text": "Safe travels, friend! The Prancing Pony is always here if you need a warm meal or a soft bed!",
             "options": [
-              { "text": "Goodbye!", "nextNode": "success" }
+              {
+                "text": "Goodbye!",
+                "nextNode": "success"
+              }
             ]
           }
         }
@@ -306,12 +453,18 @@
       {
         "id": "reward_room",
         "type": "reward",
-        "position": { "x": 100, "y": 850 },
+        "position": {
+          "x": 140,
+          "y": 1190
+        },
         "data": {
           "label": "Room Benefits",
           "config": {
             "items": [
-              { "id": "gold_coins", "amount": -10 }
+              {
+                "id": "gold_coins",
+                "amount": -10
+              }
             ],
             "commands": [
               "/effect @p minecraft:regeneration 600 1",
@@ -323,7 +476,10 @@
       {
         "id": "success",
         "type": "questSuccess",
-        "position": { "x": 400, "y": 1400 },
+        "position": {
+          "x": 560,
+          "y": 1960
+        },
         "data": {
           "label": "Dialog Complete",
           "config": {
@@ -334,63 +490,269 @@
       {
         "id": "comment_1",
         "type": "comment",
-        "position": { "x": 750, "y": 50 },
+        "position": {
+          "x": 1050,
+          "y": 70
+        },
         "data": {
           "label": "Dialog Tree Example",
-          "description": "This example demonstrates:\n• Multi-level branching dialogs\n• Conditional checks (gold amount)\n• Quest triggers from conversations\n• Reputation systems\n• Item transactions\n• Information gathering\n• NPC personality and lore\n\nThe dialog tree can return to the main greeting for repeated interactions."
+          "description": "This example demonstrates:\n\u2022 Multi-level branching dialogs\n\u2022 Conditional checks (gold amount)\n\u2022 Quest triggers from conversations\n\u2022 Reputation systems\n\u2022 Item transactions\n\u2022 Information gathering\n\u2022 NPC personality and lore\n\nThe dialog tree can return to the main greeting for repeated interactions."
         }
       }
     ],
     "edges": [
-      { "id": "e1", "source": "root", "target": "stage_greeting", "sourceHandle": null, "targetHandle": null },
-      { "id": "e2", "source": "stage_greeting", "target": "dialog_greeting", "sourceHandle": null, "targetHandle": null },
-      
-      { "id": "e3", "source": "dialog_greeting", "target": "dialog_room", "sourceHandle": "opt0", "targetHandle": null },
-      { "id": "e4", "source": "dialog_greeting", "target": "dialog_bree_info", "sourceHandle": "opt1", "targetHandle": null },
-      { "id": "e5", "source": "dialog_greeting", "target": "dialog_rumors", "sourceHandle": "opt2", "targetHandle": null },
-      { "id": "e6", "source": "dialog_greeting", "target": "dialog_work", "sourceHandle": "opt3", "targetHandle": null },
-      { "id": "e7", "source": "dialog_greeting", "target": "dialog_goodbye", "sourceHandle": "opt4", "targetHandle": null },
-      
-      { "id": "e8", "source": "dialog_room", "target": "check_gold_room", "sourceHandle": "opt0", "targetHandle": null },
-      { "id": "e9", "source": "dialog_room", "target": "dialog_expensive", "sourceHandle": "opt1", "targetHandle": null },
-      { "id": "e10", "source": "dialog_room", "target": "dialog_greeting", "sourceHandle": "opt2", "targetHandle": null },
-      
-      { "id": "e11", "source": "check_gold_room", "target": "dialog_room_success", "sourceHandle": "true", "targetHandle": null },
-      { "id": "e12", "source": "check_gold_room", "target": "dialog_insufficient_gold", "sourceHandle": "false", "targetHandle": null },
-      
-      { "id": "e13", "source": "dialog_room_success", "target": "reward_room", "sourceHandle": "opt0", "targetHandle": null },
-      { "id": "e14", "source": "reward_room", "target": "success", "sourceHandle": null, "targetHandle": null },
-      
-      { "id": "e15", "source": "dialog_insufficient_gold", "target": "dialog_work", "sourceHandle": "opt0", "targetHandle": null },
-      { "id": "e16", "source": "dialog_insufficient_gold", "target": "dialog_goodbye", "sourceHandle": "opt1", "targetHandle": null },
-      
-      { "id": "e17", "source": "dialog_expensive", "target": "dialog_work", "sourceHandle": "opt0", "targetHandle": null },
-      { "id": "e18", "source": "dialog_expensive", "target": "dialog_goodbye", "sourceHandle": "opt1", "targetHandle": null },
-      
-      { "id": "e19", "source": "dialog_bree_info", "target": "dialog_supplies", "sourceHandle": "opt0", "targetHandle": null },
-      { "id": "e20", "source": "dialog_bree_info", "target": "dialog_places", "sourceHandle": "opt1", "targetHandle": null },
-      { "id": "e21", "source": "dialog_bree_info", "target": "dialog_greeting", "sourceHandle": "opt2", "targetHandle": null },
-      
-      { "id": "e22", "source": "dialog_supplies", "target": "dialog_greeting", "sourceHandle": "opt0", "targetHandle": null },
-      { "id": "e23", "source": "dialog_places", "target": "dialog_greeting", "sourceHandle": "opt0", "targetHandle": null },
-      
-      { "id": "e24", "source": "dialog_rumors", "target": "dialog_riders_detail", "sourceHandle": "opt0", "targetHandle": null },
-      { "id": "e25", "source": "dialog_rumors", "target": "dialog_more_rumors", "sourceHandle": "opt1", "targetHandle": null },
-      { "id": "e26", "source": "dialog_rumors", "target": "dialog_greeting", "sourceHandle": "opt2", "targetHandle": null },
-      
-      { "id": "e27", "source": "dialog_riders_detail", "target": "dialog_greeting", "sourceHandle": "opt0", "targetHandle": null },
-      { "id": "e28", "source": "dialog_more_rumors", "target": "dialog_greeting", "sourceHandle": "opt0", "targetHandle": null },
-      
-      { "id": "e29", "source": "dialog_work", "target": "trigger_cellar_quest", "sourceHandle": "opt0", "targetHandle": null },
-      { "id": "e30", "source": "dialog_work", "target": "trigger_firewood_quest", "sourceHandle": "opt1", "targetHandle": null },
-      { "id": "e31", "source": "dialog_work", "target": "trigger_delivery_quest", "sourceHandle": "opt2", "targetHandle": null },
-      { "id": "e32", "source": "dialog_work", "target": "dialog_goodbye", "sourceHandle": "opt3", "targetHandle": null },
-      
-      { "id": "e33", "source": "trigger_cellar_quest", "target": "success", "sourceHandle": null, "targetHandle": null },
-      { "id": "e34", "source": "trigger_firewood_quest", "target": "success", "sourceHandle": null, "targetHandle": null },
-      { "id": "e35", "source": "trigger_delivery_quest", "target": "success", "sourceHandle": null, "targetHandle": null },
-      
-      { "id": "e36", "source": "dialog_goodbye", "target": "success", "sourceHandle": "opt0", "targetHandle": null }
+      {
+        "id": "e1",
+        "source": "root",
+        "target": "stage_greeting",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "e2",
+        "source": "stage_greeting",
+        "target": "dialog_greeting",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "e3",
+        "source": "dialog_greeting",
+        "target": "dialog_room",
+        "sourceHandle": "opt0",
+        "targetHandle": null
+      },
+      {
+        "id": "e4",
+        "source": "dialog_greeting",
+        "target": "dialog_bree_info",
+        "sourceHandle": "opt1",
+        "targetHandle": null
+      },
+      {
+        "id": "e5",
+        "source": "dialog_greeting",
+        "target": "dialog_rumors",
+        "sourceHandle": "opt2",
+        "targetHandle": null
+      },
+      {
+        "id": "e6",
+        "source": "dialog_greeting",
+        "target": "dialog_work",
+        "sourceHandle": "opt3",
+        "targetHandle": null
+      },
+      {
+        "id": "e7",
+        "source": "dialog_greeting",
+        "target": "dialog_goodbye",
+        "sourceHandle": "opt4",
+        "targetHandle": null
+      },
+      {
+        "id": "e8",
+        "source": "dialog_room",
+        "target": "check_gold_room",
+        "sourceHandle": "opt0",
+        "targetHandle": null
+      },
+      {
+        "id": "e9",
+        "source": "dialog_room",
+        "target": "dialog_expensive",
+        "sourceHandle": "opt1",
+        "targetHandle": null
+      },
+      {
+        "id": "e10",
+        "source": "dialog_room",
+        "target": "dialog_greeting",
+        "sourceHandle": "opt2",
+        "targetHandle": null
+      },
+      {
+        "id": "e11",
+        "source": "check_gold_room",
+        "target": "dialog_room_success",
+        "sourceHandle": "true",
+        "targetHandle": null
+      },
+      {
+        "id": "e12",
+        "source": "check_gold_room",
+        "target": "dialog_insufficient_gold",
+        "sourceHandle": "false",
+        "targetHandle": null
+      },
+      {
+        "id": "e13",
+        "source": "dialog_room_success",
+        "target": "reward_room",
+        "sourceHandle": "opt0",
+        "targetHandle": null
+      },
+      {
+        "id": "e14",
+        "source": "reward_room",
+        "target": "success",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "e15",
+        "source": "dialog_insufficient_gold",
+        "target": "dialog_work",
+        "sourceHandle": "opt0",
+        "targetHandle": null
+      },
+      {
+        "id": "e16",
+        "source": "dialog_insufficient_gold",
+        "target": "dialog_goodbye",
+        "sourceHandle": "opt1",
+        "targetHandle": null
+      },
+      {
+        "id": "e17",
+        "source": "dialog_expensive",
+        "target": "dialog_work",
+        "sourceHandle": "opt0",
+        "targetHandle": null
+      },
+      {
+        "id": "e18",
+        "source": "dialog_expensive",
+        "target": "dialog_goodbye",
+        "sourceHandle": "opt1",
+        "targetHandle": null
+      },
+      {
+        "id": "e19",
+        "source": "dialog_bree_info",
+        "target": "dialog_supplies",
+        "sourceHandle": "opt0",
+        "targetHandle": null
+      },
+      {
+        "id": "e20",
+        "source": "dialog_bree_info",
+        "target": "dialog_places",
+        "sourceHandle": "opt1",
+        "targetHandle": null
+      },
+      {
+        "id": "e21",
+        "source": "dialog_bree_info",
+        "target": "dialog_greeting",
+        "sourceHandle": "opt2",
+        "targetHandle": null
+      },
+      {
+        "id": "e22",
+        "source": "dialog_supplies",
+        "target": "dialog_greeting",
+        "sourceHandle": "opt0",
+        "targetHandle": null
+      },
+      {
+        "id": "e23",
+        "source": "dialog_places",
+        "target": "dialog_greeting",
+        "sourceHandle": "opt0",
+        "targetHandle": null
+      },
+      {
+        "id": "e24",
+        "source": "dialog_rumors",
+        "target": "dialog_riders_detail",
+        "sourceHandle": "opt0",
+        "targetHandle": null
+      },
+      {
+        "id": "e25",
+        "source": "dialog_rumors",
+        "target": "dialog_more_rumors",
+        "sourceHandle": "opt1",
+        "targetHandle": null
+      },
+      {
+        "id": "e26",
+        "source": "dialog_rumors",
+        "target": "dialog_greeting",
+        "sourceHandle": "opt2",
+        "targetHandle": null
+      },
+      {
+        "id": "e27",
+        "source": "dialog_riders_detail",
+        "target": "dialog_greeting",
+        "sourceHandle": "opt0",
+        "targetHandle": null
+      },
+      {
+        "id": "e28",
+        "source": "dialog_more_rumors",
+        "target": "dialog_greeting",
+        "sourceHandle": "opt0",
+        "targetHandle": null
+      },
+      {
+        "id": "e29",
+        "source": "dialog_work",
+        "target": "trigger_cellar_quest",
+        "sourceHandle": "opt0",
+        "targetHandle": null
+      },
+      {
+        "id": "e30",
+        "source": "dialog_work",
+        "target": "trigger_firewood_quest",
+        "sourceHandle": "opt1",
+        "targetHandle": null
+      },
+      {
+        "id": "e31",
+        "source": "dialog_work",
+        "target": "trigger_delivery_quest",
+        "sourceHandle": "opt2",
+        "targetHandle": null
+      },
+      {
+        "id": "e32",
+        "source": "dialog_work",
+        "target": "dialog_goodbye",
+        "sourceHandle": "opt3",
+        "targetHandle": null
+      },
+      {
+        "id": "e33",
+        "source": "trigger_cellar_quest",
+        "target": "success",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "e34",
+        "source": "trigger_firewood_quest",
+        "target": "success",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "e35",
+        "source": "trigger_delivery_quest",
+        "target": "success",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "e36",
+        "source": "dialog_goodbye",
+        "target": "success",
+        "sourceHandle": "opt0",
+        "targetHandle": null
+      }
     ]
   }
 }

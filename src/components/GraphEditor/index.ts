@@ -9,6 +9,10 @@ import { CommentNode } from './CommentNode';
 import { QuestSuccessNode } from './QuestSuccessNode';
 import { QuestFailureNode } from './QuestFailureNode';
 import { ReputationNode } from './ReputationNode';
+import { TimerNode } from './TimerNode';
+import { LocationNode } from './LocationNode';
+import { CombatNode } from './CombatNode';
+import { CheckNode } from './CheckNode';
 
 // Re-export for consumers
 export {
@@ -23,6 +27,10 @@ export {
   QuestSuccessNode,
   QuestFailureNode,
   ReputationNode,
+  TimerNode,
+  LocationNode,
+  CombatNode,
+  CheckNode,
 };
 
 // Node type mapping for React Flow
@@ -38,4 +46,8 @@ export const nodeTypes = {
   questSuccess: QuestSuccessNode,
   questFailure: QuestFailureNode,
   reputation: ReputationNode,
+  timer: TimerNode,
+  location: LocationNode,
+  combat: CombatNode,
+  check: CheckNode,
 };

@@ -6,7 +6,13 @@
       "description": "Form a group and venture into the deepest chambers of Moria to defeat the Balrog threatening the realm.",
       "level": 35,
       "category": "Raid",
-      "tags": ["group", "raid", "dungeon", "boss", "moria"],
+      "tags": [
+        "group",
+        "raid",
+        "dungeon",
+        "boss",
+        "moria"
+      ],
       "estimatedDuration": 3600,
       "requirements": {
         "minLevel": 35,
@@ -19,7 +25,10 @@
       {
         "id": "root",
         "type": "questRoot",
-        "position": { "x": 300, "y": 50 },
+        "position": {
+          "x": 420,
+          "y": 70
+        },
         "data": {
           "label": "Depths of Moria Raid",
           "config": {
@@ -39,7 +48,10 @@
       {
         "id": "check_party",
         "type": "party",
-        "position": { "x": 300, "y": 150 },
+        "position": {
+          "x": 420,
+          "y": 210
+        },
         "data": {
           "label": "Verify Raid Group",
           "config": {
@@ -53,7 +65,10 @@
       {
         "id": "failure_party",
         "type": "questFailure",
-        "position": { "x": 600, "y": 200 },
+        "position": {
+          "x": 840,
+          "y": 280
+        },
         "data": {
           "label": "Insufficient Party",
           "config": {
@@ -65,8 +80,11 @@
       {
         "id": "stage_1",
         "type": "stage",
-        "position": { "x": 300, "y": 300 },
-        "data": { 
+        "position": {
+          "x": 420,
+          "y": 420
+        },
+        "data": {
           "label": "Enter Moria Instance",
           "description": "Your group enters the instanced dungeon of Moria's depths"
         }
@@ -74,7 +92,10 @@
       {
         "id": "trigger_instance",
         "type": "trigger",
-        "position": { "x": 300, "y": 400 },
+        "position": {
+          "x": 420,
+          "y": 560
+        },
         "data": {
           "label": "Create Raid Instance",
           "config": {
@@ -88,20 +109,32 @@
       {
         "id": "stage_2",
         "type": "stage",
-        "position": { "x": 300, "y": 500 },
-        "data": { "label": "Clear the Chambers", "description": "Defeat all guardians in the three chambers" }
+        "position": {
+          "x": 420,
+          "y": 700
+        },
+        "data": {
+          "label": "Clear the Chambers",
+          "description": "Defeat all guardians in the three chambers"
+        }
       },
       {
         "id": "combat_chamber1",
         "type": "combat",
-        "position": { "x": 100, "y": 600 },
+        "position": {
+          "x": 140,
+          "y": 840
+        },
         "data": {
           "label": "Chamber of Flame",
           "config": {
             "enemyType": "fire_elemental",
             "count": 10,
             "bossEnemies": [
-              { "type": "flame_guardian", "count": 1 }
+              {
+                "type": "flame_guardian",
+                "count": 1
+              }
             ]
           }
         }
@@ -109,14 +142,20 @@
       {
         "id": "combat_chamber2",
         "type": "combat",
-        "position": { "x": 300, "y": 600 },
+        "position": {
+          "x": 420,
+          "y": 840
+        },
         "data": {
           "label": "Chamber of Shadow",
           "config": {
             "enemyType": "shadow_wraith",
             "count": 15,
             "bossEnemies": [
-              { "type": "shadow_lord", "count": 1 }
+              {
+                "type": "shadow_lord",
+                "count": 1
+              }
             ]
           }
         }
@@ -124,14 +163,20 @@
       {
         "id": "combat_chamber3",
         "type": "combat",
-        "position": { "x": 500, "y": 600 },
+        "position": {
+          "x": 700,
+          "y": 840
+        },
         "data": {
           "label": "Chamber of Stone",
           "config": {
             "enemyType": "stone_golem",
             "count": 8,
             "bossEnemies": [
-              { "type": "ancient_golem", "count": 1 }
+              {
+                "type": "ancient_golem",
+                "count": 1
+              }
             ]
           }
         }
@@ -139,15 +184,27 @@
       {
         "id": "check_chambers",
         "type": "condition",
-        "position": { "x": 300, "y": 750 },
+        "position": {
+          "x": 420,
+          "y": 1050
+        },
         "data": {
           "label": "Verify Chambers Cleared",
           "config": {
             "conditionType": "AND",
             "conditions": [
-              { "type": "COMBAT_COMPLETE", "combatId": "combat_chamber1" },
-              { "type": "COMBAT_COMPLETE", "combatId": "combat_chamber2" },
-              { "type": "COMBAT_COMPLETE", "combatId": "combat_chamber3" }
+              {
+                "type": "COMBAT_COMPLETE",
+                "combatId": "combat_chamber1"
+              },
+              {
+                "type": "COMBAT_COMPLETE",
+                "combatId": "combat_chamber2"
+              },
+              {
+                "type": "COMBAT_COMPLETE",
+                "combatId": "combat_chamber3"
+              }
             ]
           }
         }
@@ -155,18 +212,32 @@
       {
         "id": "stage_3",
         "type": "stage",
-        "position": { "x": 300, "y": 900 },
-        "data": { "label": "The Balrog Awakens", "description": "Face the ancient terror of Moria" }
+        "position": {
+          "x": 420,
+          "y": 1260
+        },
+        "data": {
+          "label": "The Balrog Awakens",
+          "description": "Face the ancient terror of Moria"
+        }
       },
       {
         "id": "combat_balrog",
         "type": "combat",
-        "position": { "x": 300, "y": 1000 },
+        "position": {
+          "x": 420,
+          "y": 1400
+        },
         "data": {
           "label": "Defeat the Balrog",
           "config": {
             "bossEnemies": [
-              { "type": "balrog_of_morgoth", "count": 1, "health": 500000, "phases": 3 }
+              {
+                "type": "balrog_of_morgoth",
+                "count": 1,
+                "health": 500000,
+                "phases": 3
+              }
             ],
             "mechanics": [
               "flame_whip",
@@ -179,7 +250,10 @@
       {
         "id": "check_victory",
         "type": "condition",
-        "position": { "x": 300, "y": 1150 },
+        "position": {
+          "x": 420,
+          "y": 1610
+        },
         "data": {
           "label": "Balrog Defeated?",
           "config": {
@@ -191,23 +265,44 @@
       {
         "id": "reward_raid",
         "type": "reward",
-        "position": { "x": 300, "y": 1300 },
+        "position": {
+          "x": 420,
+          "y": 1820
+        },
         "data": {
           "label": "Raid Completion Rewards",
           "config": {
             "distributionType": "PERSONAL_LOOT",
             "lootTables": [
-              { "table": "balrog_weapons", "chance": 0.15 },
-              { "table": "balrog_armor", "chance": 0.20 },
-              { "table": "mithril_ore", "chance": 0.50 }
+              {
+                "table": "balrog_weapons",
+                "chance": 0.15
+              },
+              {
+                "table": "balrog_armor",
+                "chance": 0.2
+              },
+              {
+                "table": "mithril_ore",
+                "chance": 0.5
+              }
             ],
             "guaranteedRewards": [
-              { "id": "balrog_essence", "amount": 1 },
-              { "id": "gold_coins", "amount": 1000 }
+              {
+                "id": "balrog_essence",
+                "amount": 1
+              },
+              {
+                "id": "gold_coins",
+                "amount": 1000
+              }
             ],
             "experience": 10000,
             "currencyRewards": [
-              { "currency": "reputation_moria", "amount": -1000 }
+              {
+                "currency": "reputation_moria",
+                "amount": -1000
+              }
             ],
             "commands": [
               "/title @a add Balrog_Slayer",
@@ -219,7 +314,10 @@
       {
         "id": "success",
         "type": "questSuccess",
-        "position": { "x": 300, "y": 1450 },
+        "position": {
+          "x": 420,
+          "y": 2030
+        },
         "data": {
           "label": "Raid Complete",
           "config": {
@@ -230,7 +328,10 @@
       {
         "id": "failure_wipe",
         "type": "questFailure",
-        "position": { "x": 600, "y": 1150 },
+        "position": {
+          "x": 840,
+          "y": 1610
+        },
         "data": {
           "label": "Raid Failed",
           "config": {
@@ -241,23 +342,125 @@
       }
     ],
     "edges": [
-      { "id": "e1", "source": "root", "target": "check_party", "sourceHandle": null, "targetHandle": null },
-      { "id": "e2", "source": "check_party", "target": "stage_1", "sourceHandle": "valid", "targetHandle": null },
-      { "id": "e3", "source": "check_party", "target": "failure_party", "sourceHandle": "invalid", "targetHandle": null },
-      { "id": "e4", "source": "stage_1", "target": "trigger_instance", "sourceHandle": null, "targetHandle": null },
-      { "id": "e5", "source": "trigger_instance", "target": "stage_2", "sourceHandle": null, "targetHandle": null },
-      { "id": "e6", "source": "stage_2", "target": "combat_chamber1", "sourceHandle": null, "targetHandle": null },
-      { "id": "e7", "source": "stage_2", "target": "combat_chamber2", "sourceHandle": null, "targetHandle": null },
-      { "id": "e8", "source": "stage_2", "target": "combat_chamber3", "sourceHandle": null, "targetHandle": null },
-      { "id": "e9", "source": "combat_chamber1", "target": "check_chambers", "sourceHandle": null, "targetHandle": null },
-      { "id": "e10", "source": "combat_chamber2", "target": "check_chambers", "sourceHandle": null, "targetHandle": null },
-      { "id": "e11", "source": "combat_chamber3", "target": "check_chambers", "sourceHandle": null, "targetHandle": null },
-      { "id": "e12", "source": "check_chambers", "target": "stage_3", "sourceHandle": "true", "targetHandle": null },
-      { "id": "e13", "source": "stage_3", "target": "combat_balrog", "sourceHandle": null, "targetHandle": null },
-      { "id": "e14", "source": "combat_balrog", "target": "check_victory", "sourceHandle": null, "targetHandle": null },
-      { "id": "e15", "source": "check_victory", "target": "reward_raid", "sourceHandle": "true", "targetHandle": null },
-      { "id": "e16", "source": "check_victory", "target": "failure_wipe", "sourceHandle": "false", "targetHandle": null },
-      { "id": "e17", "source": "reward_raid", "target": "success", "sourceHandle": null, "targetHandle": null }
+      {
+        "id": "e1",
+        "source": "root",
+        "target": "check_party",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "e2",
+        "source": "check_party",
+        "target": "stage_1",
+        "sourceHandle": "valid",
+        "targetHandle": null
+      },
+      {
+        "id": "e3",
+        "source": "check_party",
+        "target": "failure_party",
+        "sourceHandle": "invalid",
+        "targetHandle": null
+      },
+      {
+        "id": "e4",
+        "source": "stage_1",
+        "target": "trigger_instance",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "e5",
+        "source": "trigger_instance",
+        "target": "stage_2",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "e6",
+        "source": "stage_2",
+        "target": "combat_chamber1",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "e7",
+        "source": "stage_2",
+        "target": "combat_chamber2",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "e8",
+        "source": "stage_2",
+        "target": "combat_chamber3",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "e9",
+        "source": "combat_chamber1",
+        "target": "check_chambers",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "e10",
+        "source": "combat_chamber2",
+        "target": "check_chambers",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "e11",
+        "source": "combat_chamber3",
+        "target": "check_chambers",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "e12",
+        "source": "check_chambers",
+        "target": "stage_3",
+        "sourceHandle": "true",
+        "targetHandle": null
+      },
+      {
+        "id": "e13",
+        "source": "stage_3",
+        "target": "combat_balrog",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "e14",
+        "source": "combat_balrog",
+        "target": "check_victory",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "e15",
+        "source": "check_victory",
+        "target": "reward_raid",
+        "sourceHandle": "true",
+        "targetHandle": null
+      },
+      {
+        "id": "e16",
+        "source": "check_victory",
+        "target": "failure_wipe",
+        "sourceHandle": "false",
+        "targetHandle": null
+      },
+      {
+        "id": "e17",
+        "source": "reward_raid",
+        "target": "success",
+        "sourceHandle": null,
+        "targetHandle": null
+      }
     ]
   }
 }

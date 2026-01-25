@@ -32,7 +32,6 @@ import { FileMenu } from '../components/GraphEditor/FileMenu';
 import { QuestNameOverlay } from '../components/GraphEditor/QuestNameOverlay';
 import { QuestMetadataEditor } from '../components/QuestMetadataEditor';
 import { useHistoryState } from '../hooks/useHistoryState';
-import { useUnsavedChanges } from '../hooks/useUnsavedChanges';
 import { validateQuest } from '../utils/questValidation';
 
 // Use timestamp + random for unique IDs that persist across hot reloads
@@ -63,7 +62,7 @@ const EditorContent = () => {
   const [quest, setQuest] = useState<QuestDefinition | null>(null);
   const [questCollection, setQuestCollection] = useState<QuestCollectionItem[]>([]);
   const [currentQuestId, setCurrentQuestId] = useState<string>('');
-  const [questLines, setQuestLines] = useState<Array<{id: string; title: string; questIds: string[]; sequential?: boolean}>>([]);
+  const [questLines, setQuestLines] = useState<Array<{id: string; title: string; description?: string; questIds: string[]; sequential?: boolean}>>([]);
   const {
     state: graphState,
     setState: setGraphState,
@@ -143,6 +142,11 @@ const EditorContent = () => {
       { file: 'daily_wolf_hunt.json', id: 'daily' },
       { file: 'dungeon_crypts_descent.json', id: 'dungeon' },
       { file: 'event_merchant_rescue.json', id: 'event' },
+      { file: 'timed_urgent_delivery.json', id: 'timed' },
+      { file: 'escort_merchant_caravan.json', id: 'escort' },
+      { file: 'reputation_champion_gondor.json', id: 'reputation' },
+      { file: 'raid_moria_depths.json', id: 'raid' },
+      { file: 'npc_dialog_innkeeper.json', id: 'dialog' },
     ];
 
     const loadedQuests: QuestCollectionItem[] = [];
@@ -206,12 +210,14 @@ const EditorContent = () => {
         {
           id: 'questline_tutorial',
           title: 'Getting Started',
+          description: 'Learn the basics of questing and adventuring',
           questIds: ['tutorial', 'daily'],
           sequential: true,
         },
         {
           id: 'questline_adventures',
-          title: 'Adventures',
+          title: 'Epic Adventures',
+          description: 'Take on challenging dungeons and events',
           questIds: ['dungeon', 'event'],
           sequential: false,
         },
@@ -551,18 +557,16 @@ const EditorContent = () => {
     const questToLoad = questCollection.find(q => q.id === questId);
     if (!questToLoad) return;
 
-    // Check for changes before allowing switch
-    const currentStateBeforeSwitch = JSON.stringify({ nodes, edges, metadata: quest?.metadata });
-    const hasChanges = currentStateBeforeSwitch !== initialState && !justSwitchedQuest;
-
-    if (hasChanges) {
-      if (!confirm('You have unsaved changes. Switch quest anyway?')) {
-        return;
-      }
-    }
-
-    setCurrentQuestId(questId);
+    // Set flag to prevent unsaved changes detection during switch
     setJustSwitchedQuest(true);
+    setCurrentQuestId(questId);
+    
+    // Update all state in batch
+    const newInitialState = JSON.stringify({
+      nodes: questToLoad.nodes,
+      edges: questToLoad.edges,
+      metadata: questToLoad.metadata,
+    });
     
     resetHistory({
       nodes: questToLoad.nodes,
@@ -576,23 +580,20 @@ const EditorContent = () => {
       metadata: questToLoad.metadata,
     });
     
-    // Update initial state immediately after setting quest
-    const newInitialState = JSON.stringify({
-      nodes: questToLoad.nodes,
-      edges: questToLoad.edges,
-      metadata: questToLoad.metadata,
-    });
     setInitialState(newInitialState);
 
-    // Reset the flag after a short delay
-    setTimeout(() => setJustSwitchedQuest(false), 100);
+    // Reset flag after a short delay to ensure all state updates complete
+    setTimeout(() => {
+      setJustSwitchedQuest(false);
+    }, 100);
 
     notifications.show({
       title: 'Quest Loaded',
       message: `Now viewing: ${questToLoad.title}`,
       color: 'blue',
+      autoClose: 2000,
     });
-  }, [questCollection, nodes, edges, quest, initialState, justSwitchedQuest, resetHistory]);
+  }, [questCollection, resetHistory]);
 
   const handleAddNode = useCallback(() => {
     const newNode: Node = {
@@ -625,11 +626,22 @@ const EditorContent = () => {
     setQuest((prev) => (prev ? { ...prev, metadata } : null));
   };
 
-  // Track unsaved changes with navigation blocker
-  useUnsavedChanges({
-    when: hasUnsavedChanges,
-    onSave: handleExport,
-  });
+  const handleQuestLineUpdate = (updatedQuestLine: any) => {
+    setQuestLines((prev) =>
+      prev.map((ql) => (ql.id === updatedQuestLine.id ? updatedQuestLine : ql))
+    );
+    notifications.show({
+      title: 'Quest Line Updated',
+      message: `${updatedQuestLine.title} has been updated`,
+      color: 'green',
+    });
+  };
+
+  // Disabled: Allow free switching between quests without prompts
+  // useUnsavedChanges({
+  //   when: hasUnsavedChanges,
+  //   onSave: handleExport,
+  // });
 
   if (loading) {
     return (
@@ -784,11 +796,12 @@ const EditorContent = () => {
             id: q.id,
             title: q.title,
             nodeCount: q.nodes.length,
+            metadata: q.metadata,
           }))}
           currentQuestId={currentQuestId}
           onQuestSwitch={handleQuestSwitch}
-          onAddNode={handleAddNode}
           questLines={questLines}
+          onQuestLineUpdate={handleQuestLineUpdate}
         />
       </AppShell.Aside>
 

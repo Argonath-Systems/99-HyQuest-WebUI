@@ -6,14 +6,21 @@
       "description": "Deliver a sealed letter to Gondor's captain before time runs out. Speed is of the essence!",
       "level": 15,
       "category": "Delivery",
-      "tags": ["timed", "urgent", "gondor"],
+      "tags": [
+        "timed",
+        "urgent",
+        "gondor"
+      ],
       "estimatedDuration": 900
     },
     "nodes": [
       {
         "id": "root",
         "type": "questRoot",
-        "position": { "x": 250, "y": 50 },
+        "position": {
+          "x": 350,
+          "y": 70
+        },
         "data": {
           "label": "Urgent Delivery to Gondor",
           "config": {
@@ -26,13 +33,22 @@
       {
         "id": "stage_1",
         "type": "stage",
-        "position": { "x": 250, "y": 150 },
-        "data": { "label": "Acceptance", "description": "Accept the urgent delivery mission" }
+        "position": {
+          "x": 350,
+          "y": 210
+        },
+        "data": {
+          "label": "Acceptance",
+          "description": "Accept the urgent delivery mission"
+        }
       },
       {
         "id": "timer_1",
         "type": "timer",
-        "position": { "x": 250, "y": 250 },
+        "position": {
+          "x": 350,
+          "y": 350
+        },
         "data": {
           "label": "15 Minute Timer",
           "config": {
@@ -45,7 +61,10 @@
       {
         "id": "objective_deliver",
         "type": "objective",
-        "position": { "x": 250, "y": 350 },
+        "position": {
+          "x": 350,
+          "y": 490
+        },
         "data": {
           "label": "Deliver Letter",
           "description": "Take the sealed letter to Captain Faramir in Gondor",
@@ -59,7 +78,10 @@
       {
         "id": "condition_time",
         "type": "condition",
-        "position": { "x": 250, "y": 450 },
+        "position": {
+          "x": 350,
+          "y": 630
+        },
         "data": {
           "label": "Check Time Remaining",
           "config": {
@@ -71,17 +93,29 @@
       {
         "id": "reward_success",
         "type": "reward",
-        "position": { "x": 100, "y": 550 },
+        "position": {
+          "x": 140,
+          "y": 770
+        },
         "data": {
           "label": "Swift Delivery Reward",
           "config": {
             "items": [
-              { "id": "gold_coins", "amount": 250 },
-              { "id": "speed_boots", "amount": 1 }
+              {
+                "id": "gold_coins",
+                "amount": 250
+              },
+              {
+                "id": "speed_boots",
+                "amount": 1
+              }
             ],
             "experience": 500,
             "currencyRewards": [
-              { "currency": "reputation_gondor", "amount": 100 }
+              {
+                "currency": "reputation_gondor",
+                "amount": 100
+              }
             ]
           }
         }
@@ -89,16 +123,25 @@
       {
         "id": "reward_late",
         "type": "reward",
-        "position": { "x": 400, "y": 550 },
+        "position": {
+          "x": 560,
+          "y": 770
+        },
         "data": {
           "label": "Late Delivery Reward",
           "config": {
             "items": [
-              { "id": "gold_coins", "amount": 100 }
+              {
+                "id": "gold_coins",
+                "amount": 100
+              }
             ],
             "experience": 200,
             "currencyRewards": [
-              { "currency": "reputation_gondor", "amount": 25 }
+              {
+                "currency": "reputation_gondor",
+                "amount": 25
+              }
             ]
           }
         }
@@ -106,7 +149,10 @@
       {
         "id": "success",
         "type": "questSuccess",
-        "position": { "x": 250, "y": 650 },
+        "position": {
+          "x": 350,
+          "y": 910
+        },
         "data": {
           "label": "Quest Complete",
           "config": {
@@ -117,7 +163,10 @@
       {
         "id": "failure",
         "type": "questFailure",
-        "position": { "x": 550, "y": 450 },
+        "position": {
+          "x": 770,
+          "y": 630
+        },
         "data": {
           "label": "Quest Failed",
           "config": {
@@ -128,15 +177,71 @@
       }
     ],
     "edges": [
-      { "id": "e1", "source": "root", "target": "stage_1", "sourceHandle": null, "targetHandle": null },
-      { "id": "e2", "source": "stage_1", "target": "timer_1", "sourceHandle": null, "targetHandle": null },
-      { "id": "e3", "source": "timer_1", "target": "objective_deliver", "sourceHandle": null, "targetHandle": null },
-      { "id": "e4", "source": "timer_1", "target": "failure", "sourceHandle": "expired", "targetHandle": null },
-      { "id": "e5", "source": "objective_deliver", "target": "condition_time", "sourceHandle": null, "targetHandle": null },
-      { "id": "e6", "source": "condition_time", "target": "reward_success", "sourceHandle": "true", "targetHandle": null, "label": "On Time" },
-      { "id": "e7", "source": "condition_time", "target": "reward_late", "sourceHandle": "false", "targetHandle": null, "label": "Late" },
-      { "id": "e8", "source": "reward_success", "target": "success", "sourceHandle": null, "targetHandle": null },
-      { "id": "e9", "source": "reward_late", "target": "success", "sourceHandle": null, "targetHandle": null }
+      {
+        "id": "e1",
+        "source": "root",
+        "target": "stage_1",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "e2",
+        "source": "stage_1",
+        "target": "timer_1",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "e3",
+        "source": "timer_1",
+        "target": "objective_deliver",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "e4",
+        "source": "timer_1",
+        "target": "failure",
+        "sourceHandle": "expired",
+        "targetHandle": null
+      },
+      {
+        "id": "e5",
+        "source": "objective_deliver",
+        "target": "condition_time",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "e6",
+        "source": "condition_time",
+        "target": "reward_success",
+        "sourceHandle": "true",
+        "targetHandle": null,
+        "label": "On Time"
+      },
+      {
+        "id": "e7",
+        "source": "condition_time",
+        "target": "reward_late",
+        "sourceHandle": "false",
+        "targetHandle": null,
+        "label": "Late"
+      },
+      {
+        "id": "e8",
+        "source": "reward_success",
+        "target": "success",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "e9",
+        "source": "reward_late",
+        "target": "success",
+        "sourceHandle": null,
+        "targetHandle": null
+      }
     ]
   }
 }

@@ -6,7 +6,12 @@
       "description": "Prove yourself worthy to join Gondor's elite guard by demonstrating your experience and loyalty to the realm.",
       "level": 25,
       "category": "Reputation",
-      "tags": ["reputation", "faction", "gondor", "elite"],
+      "tags": [
+        "reputation",
+        "faction",
+        "gondor",
+        "elite"
+      ],
       "estimatedDuration": 1800,
       "requirements": {
         "minLevel": 25,
@@ -19,7 +24,10 @@
       {
         "id": "root",
         "type": "questRoot",
-        "position": { "x": 300, "y": 50 },
+        "position": {
+          "x": 420,
+          "y": 70
+        },
         "data": {
           "label": "Champion of Gondor",
           "config": {
@@ -38,7 +46,10 @@
       {
         "id": "condition_requirements",
         "type": "condition",
-        "position": { "x": 300, "y": 150 },
+        "position": {
+          "x": 420,
+          "y": 210
+        },
         "data": {
           "label": "Check Requirements",
           "config": {
@@ -62,7 +73,10 @@
       {
         "id": "failure_requirements",
         "type": "questFailure",
-        "position": { "x": 600, "y": 150 },
+        "position": {
+          "x": 840,
+          "y": 210
+        },
         "data": {
           "label": "Requirements Not Met",
           "config": {
@@ -74,13 +88,22 @@
       {
         "id": "stage_1",
         "type": "stage",
-        "position": { "x": 300, "y": 250 },
-        "data": { "label": "Audience with the Steward", "description": "Present yourself to the Steward of Gondor" }
+        "position": {
+          "x": 420,
+          "y": 350
+        },
+        "data": {
+          "label": "Audience with the Steward",
+          "description": "Present yourself to the Steward of Gondor"
+        }
       },
       {
         "id": "dialog_steward",
         "type": "dialog",
-        "position": { "x": 300, "y": 350 },
+        "position": {
+          "x": 420,
+          "y": 490
+        },
         "data": {
           "label": "Steward: Test of Worthiness",
           "config": {
@@ -88,9 +111,18 @@
             "speakerId": "npc_steward_denethor",
             "text": "Your deeds for Gondor have not gone unnoticed. But to join our elite guard, you must prove yourself further. Will you undertake the trials?",
             "options": [
-              { "text": "I am ready for any challenge.", "nextNode": "stage_2" },
-              { "text": "What are the trials?", "nextNode": "dialog_trials" },
-              { "text": "Perhaps another time.", "nextNode": "failure_declined" }
+              {
+                "text": "I am ready for any challenge.",
+                "nextNode": "stage_2"
+              },
+              {
+                "text": "What are the trials?",
+                "nextNode": "dialog_trials"
+              },
+              {
+                "text": "Perhaps another time.",
+                "nextNode": "failure_declined"
+              }
             ]
           }
         }
@@ -98,7 +130,10 @@
       {
         "id": "dialog_trials",
         "type": "dialog",
-        "position": { "x": 550, "y": 350 },
+        "position": {
+          "x": 770,
+          "y": 490
+        },
         "data": {
           "label": "Steward: The Trials",
           "config": {
@@ -106,8 +141,14 @@
             "speakerId": "npc_steward_denethor",
             "text": "You must prove your strength in combat, your wisdom in strategy, and your dedication to Gondor. Are you prepared?",
             "options": [
-              { "text": "I accept the trials.", "nextNode": "stage_2" },
-              { "text": "I need more time.", "nextNode": "failure_declined" }
+              {
+                "text": "I accept the trials.",
+                "nextNode": "stage_2"
+              },
+              {
+                "text": "I need more time.",
+                "nextNode": "failure_declined"
+              }
             ]
           }
         }
@@ -115,13 +156,22 @@
       {
         "id": "stage_2",
         "type": "stage",
-        "position": { "x": 300, "y": 500 },
-        "data": { "label": "Trials of the Champion", "description": "Complete the three trials" }
+        "position": {
+          "x": 420,
+          "y": 700
+        },
+        "data": {
+          "label": "Trials of the Champion",
+          "description": "Complete the three trials"
+        }
       },
       {
         "id": "objective_combat",
         "type": "objective",
-        "position": { "x": 100, "y": 600 },
+        "position": {
+          "x": 140,
+          "y": 840
+        },
         "data": {
           "label": "Trial of Strength",
           "description": "Defeat the training master in single combat",
@@ -135,7 +185,10 @@
       {
         "id": "objective_strategy",
         "type": "objective",
-        "position": { "x": 300, "y": 600 },
+        "position": {
+          "x": 420,
+          "y": 840
+        },
         "data": {
           "label": "Trial of Wisdom",
           "description": "Solve the tactical puzzle within the war room",
@@ -149,15 +202,24 @@
       {
         "id": "objective_loyalty",
         "type": "objective",
-        "position": { "x": 500, "y": 600 },
+        "position": {
+          "x": 700,
+          "y": 840
+        },
         "data": {
           "label": "Trial of Dedication",
           "description": "Donate resources to Gondor's defense fund",
           "config": {
             "objectiveType": "DONATE_ITEMS",
             "items": [
-              { "id": "iron_ingot", "amount": 50 },
-              { "id": "gold_coins", "amount": 500 }
+              {
+                "id": "iron_ingot",
+                "amount": 50
+              },
+              {
+                "id": "gold_coins",
+                "amount": 500
+              }
             ]
           }
         }
@@ -165,15 +227,27 @@
       {
         "id": "check_all_trials",
         "type": "condition",
-        "position": { "x": 300, "y": 750 },
+        "position": {
+          "x": 420,
+          "y": 1050
+        },
         "data": {
           "label": "Verify Trial Completion",
           "config": {
             "conditionType": "AND",
             "conditions": [
-              { "type": "OBJECTIVE_COMPLETE", "objectiveId": "objective_combat" },
-              { "type": "OBJECTIVE_COMPLETE", "objectiveId": "objective_strategy" },
-              { "type": "OBJECTIVE_COMPLETE", "objectiveId": "objective_loyalty" }
+              {
+                "type": "OBJECTIVE_COMPLETE",
+                "objectiveId": "objective_combat"
+              },
+              {
+                "type": "OBJECTIVE_COMPLETE",
+                "objectiveId": "objective_strategy"
+              },
+              {
+                "type": "OBJECTIVE_COMPLETE",
+                "objectiveId": "objective_loyalty"
+              }
             ]
           }
         }
@@ -181,18 +255,33 @@
       {
         "id": "reward_champion",
         "type": "reward",
-        "position": { "x": 300, "y": 900 },
+        "position": {
+          "x": 420,
+          "y": 1260
+        },
         "data": {
           "label": "Champion Rewards",
           "config": {
             "items": [
-              { "id": "gondor_elite_armor", "amount": 1 },
-              { "id": "champion_sword", "amount": 1 },
-              { "id": "white_tree_emblem", "amount": 1 }
+              {
+                "id": "gondor_elite_armor",
+                "amount": 1
+              },
+              {
+                "id": "champion_sword",
+                "amount": 1
+              },
+              {
+                "id": "white_tree_emblem",
+                "amount": 1
+              }
             ],
             "experience": 5000,
             "currencyRewards": [
-              { "currency": "reputation_gondor", "amount": 500 }
+              {
+                "currency": "reputation_gondor",
+                "amount": 500
+              }
             ],
             "commands": [
               "/title @p add Champion_of_Gondor",
@@ -204,7 +293,10 @@
       {
         "id": "success",
         "type": "questSuccess",
-        "position": { "x": 300, "y": 1000 },
+        "position": {
+          "x": 420,
+          "y": 1400
+        },
         "data": {
           "label": "Quest Complete",
           "config": {
@@ -215,7 +307,10 @@
       {
         "id": "failure_declined",
         "type": "questFailure",
-        "position": { "x": 750, "y": 500 },
+        "position": {
+          "x": 1050,
+          "y": 700
+        },
         "data": {
           "label": "Quest Declined",
           "config": {
@@ -226,23 +321,125 @@
       }
     ],
     "edges": [
-      { "id": "e1", "source": "root", "target": "condition_requirements", "sourceHandle": null, "targetHandle": null },
-      { "id": "e2", "source": "condition_requirements", "target": "stage_1", "sourceHandle": "true", "targetHandle": null },
-      { "id": "e3", "source": "condition_requirements", "target": "failure_requirements", "sourceHandle": "false", "targetHandle": null },
-      { "id": "e4", "source": "stage_1", "target": "dialog_steward", "sourceHandle": null, "targetHandle": null },
-      { "id": "e5", "source": "dialog_steward", "target": "stage_2", "sourceHandle": "opt0", "targetHandle": null },
-      { "id": "e6", "source": "dialog_steward", "target": "dialog_trials", "sourceHandle": "opt1", "targetHandle": null },
-      { "id": "e7", "source": "dialog_steward", "target": "failure_declined", "sourceHandle": "opt2", "targetHandle": null },
-      { "id": "e8", "source": "dialog_trials", "target": "stage_2", "sourceHandle": "opt0", "targetHandle": null },
-      { "id": "e9", "source": "dialog_trials", "target": "failure_declined", "sourceHandle": "opt1", "targetHandle": null },
-      { "id": "e10", "source": "stage_2", "target": "objective_combat", "sourceHandle": null, "targetHandle": null },
-      { "id": "e11", "source": "stage_2", "target": "objective_strategy", "sourceHandle": null, "targetHandle": null },
-      { "id": "e12", "source": "stage_2", "target": "objective_loyalty", "sourceHandle": null, "targetHandle": null },
-      { "id": "e13", "source": "objective_combat", "target": "check_all_trials", "sourceHandle": null, "targetHandle": null },
-      { "id": "e14", "source": "objective_strategy", "target": "check_all_trials", "sourceHandle": null, "targetHandle": null },
-      { "id": "e15", "source": "objective_loyalty", "target": "check_all_trials", "sourceHandle": null, "targetHandle": null },
-      { "id": "e16", "source": "check_all_trials", "target": "reward_champion", "sourceHandle": "true", "targetHandle": null },
-      { "id": "e17", "source": "reward_champion", "target": "success", "sourceHandle": null, "targetHandle": null }
+      {
+        "id": "e1",
+        "source": "root",
+        "target": "condition_requirements",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "e2",
+        "source": "condition_requirements",
+        "target": "stage_1",
+        "sourceHandle": "true",
+        "targetHandle": null
+      },
+      {
+        "id": "e3",
+        "source": "condition_requirements",
+        "target": "failure_requirements",
+        "sourceHandle": "false",
+        "targetHandle": null
+      },
+      {
+        "id": "e4",
+        "source": "stage_1",
+        "target": "dialog_steward",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "e5",
+        "source": "dialog_steward",
+        "target": "stage_2",
+        "sourceHandle": "opt0",
+        "targetHandle": null
+      },
+      {
+        "id": "e6",
+        "source": "dialog_steward",
+        "target": "dialog_trials",
+        "sourceHandle": "opt1",
+        "targetHandle": null
+      },
+      {
+        "id": "e7",
+        "source": "dialog_steward",
+        "target": "failure_declined",
+        "sourceHandle": "opt2",
+        "targetHandle": null
+      },
+      {
+        "id": "e8",
+        "source": "dialog_trials",
+        "target": "stage_2",
+        "sourceHandle": "opt0",
+        "targetHandle": null
+      },
+      {
+        "id": "e9",
+        "source": "dialog_trials",
+        "target": "failure_declined",
+        "sourceHandle": "opt1",
+        "targetHandle": null
+      },
+      {
+        "id": "e10",
+        "source": "stage_2",
+        "target": "objective_combat",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "e11",
+        "source": "stage_2",
+        "target": "objective_strategy",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "e12",
+        "source": "stage_2",
+        "target": "objective_loyalty",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "e13",
+        "source": "objective_combat",
+        "target": "check_all_trials",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "e14",
+        "source": "objective_strategy",
+        "target": "check_all_trials",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "e15",
+        "source": "objective_loyalty",
+        "target": "check_all_trials",
+        "sourceHandle": null,
+        "targetHandle": null
+      },
+      {
+        "id": "e16",
+        "source": "check_all_trials",
+        "target": "reward_champion",
+        "sourceHandle": "true",
+        "targetHandle": null
+      },
+      {
+        "id": "e17",
+        "source": "reward_champion",
+        "target": "success",
+        "sourceHandle": null,
+        "targetHandle": null
+      }
     ]
   }
 }

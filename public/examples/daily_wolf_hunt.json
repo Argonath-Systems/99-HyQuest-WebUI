@@ -8,7 +8,11 @@
       "type": "STATIC",
       "difficulty": "MEDIUM",
       "estimatedDuration": 15,
-      "tags": ["daily", "combat", "repeatable"],
+      "tags": [
+        "daily",
+        "combat",
+        "repeatable"
+      ],
       "repeatType": "daily",
       "maxCompletionsPerDay": 1
     },
@@ -16,13 +20,22 @@
       {
         "id": "root",
         "type": "questRoot",
-        "position": { "x": 80, "y": 200 },
-        "data": { "label": "Daily Quest Start", "config": {} }
+        "position": {
+          "x": 112,
+          "y": 280
+        },
+        "data": {
+          "label": "Daily Quest Start",
+          "config": {}
+        }
       },
       {
         "id": "check_cooldown",
         "type": "check",
-        "position": { "x": 300, "y": 200 },
+        "position": {
+          "x": 420,
+          "y": 280
+        },
         "data": {
           "label": "Check Daily Cooldown",
           "config": {
@@ -34,7 +47,10 @@
       {
         "id": "dialog_quest_giver",
         "type": "dialog",
-        "position": { "x": 550, "y": 200 },
+        "position": {
+          "x": 770,
+          "y": 280
+        },
         "data": {
           "label": "Huntmaster Gareth",
           "config": {
@@ -42,8 +58,14 @@
             "speakerId": "huntmaster_gareth",
             "text": "The wolves are getting bold. Can you handle them?",
             "options": [
-              { "id": "opt_accept", "text": "I'll take care of them." },
-              { "id": "opt_decline", "text": "Not today." }
+              {
+                "id": "opt_accept",
+                "text": "I'll take care of them."
+              },
+              {
+                "id": "opt_decline",
+                "text": "Not today."
+              }
             ]
           }
         }
@@ -51,7 +73,10 @@
       {
         "id": "stage_hunt",
         "type": "stage",
-        "position": { "x": 800, "y": 200 },
+        "position": {
+          "x": 1120,
+          "y": 280
+        },
         "data": {
           "label": "Hunt Wolves",
           "config": {}
@@ -60,7 +85,10 @@
       {
         "id": "location_forest",
         "type": "location",
-        "position": { "x": 1000, "y": 120 },
+        "position": {
+          "x": 1400,
+          "y": 168
+        },
         "data": {
           "label": "Go to Dark Forest",
           "config": {
@@ -72,7 +100,10 @@
       {
         "id": "combat_wolves",
         "type": "combat",
-        "position": { "x": 1000, "y": 280 },
+        "position": {
+          "x": 1400,
+          "y": 392
+        },
         "data": {
           "label": "Kill Wolves",
           "config": {
@@ -84,7 +115,10 @@
       {
         "id": "condition_bonus",
         "type": "condition",
-        "position": { "x": 1250, "y": 200 },
+        "position": {
+          "x": 1750,
+          "y": 280
+        },
         "data": {
           "label": "Bonus Objective?",
           "config": {
@@ -95,11 +129,19 @@
       {
         "id": "reward_base",
         "type": "reward",
-        "position": { "x": 1500, "y": 280 },
+        "position": {
+          "x": 2100,
+          "y": 392
+        },
         "data": {
           "label": "Base Reward",
           "config": {
-            "items": [{ "id": "gold_coin", "count": 25 }],
+            "items": [
+              {
+                "id": "gold_coin",
+                "count": 25
+              }
+            ],
             "experience": 150
           }
         }
@@ -107,13 +149,22 @@
       {
         "id": "reward_bonus",
         "type": "reward",
-        "position": { "x": 1500, "y": 120 },
+        "position": {
+          "x": 2100,
+          "y": 168
+        },
         "data": {
           "label": "Bonus Reward",
           "config": {
             "items": [
-              { "id": "gold_coin", "count": 50 },
-              { "id": "wolf_pelt_rare", "count": 1 }
+              {
+                "id": "gold_coin",
+                "count": 50
+              },
+              {
+                "id": "wolf_pelt_rare",
+                "count": 1
+              }
             ],
             "experience": 300
           }
@@ -122,7 +173,10 @@
       {
         "id": "success",
         "type": "questSuccess",
-        "position": { "x": 1750, "y": 200 },
+        "position": {
+          "x": 2450,
+          "y": 280
+        },
         "data": {
           "label": "Hunt Complete",
           "config": {
@@ -133,7 +187,10 @@
       {
         "id": "failure",
         "type": "questFailure",
-        "position": { "x": 800, "y": 350 },
+        "position": {
+          "x": 1120,
+          "y": 490
+        },
         "data": {
           "label": "Quest Declined",
           "config": {
@@ -145,7 +202,10 @@
       {
         "id": "comment_daily",
         "type": "comment",
-        "position": { "x": 80, "y": 50 },
+        "position": {
+          "x": 112,
+          "y": 70
+        },
         "data": {
           "label": "Daily Quest Pattern",
           "config": {
@@ -155,18 +215,73 @@
       }
     ],
     "edges": [
-      { "id": "e1", "source": "root", "target": "check_cooldown" },
-      { "id": "e2", "source": "check_cooldown", "target": "dialog_quest_giver", "label": "Available" },
-      { "id": "e3", "source": "dialog_quest_giver", "sourceHandle": "opt_accept", "target": "stage_hunt", "label": "Accept" },
-      { "id": "e3b", "source": "dialog_quest_giver", "sourceHandle": "opt_decline", "target": "failure", "label": "Decline" },
-      { "id": "e4", "source": "stage_hunt", "target": "location_forest" },
-      { "id": "e5", "source": "stage_hunt", "target": "combat_wolves" },
-      { "id": "e6", "source": "location_forest", "target": "condition_bonus" },
-      { "id": "e7", "source": "combat_wolves", "target": "condition_bonus" },
-      { "id": "e8", "source": "condition_bonus", "target": "reward_bonus", "label": "Alpha Killed" },
-      { "id": "e9", "source": "condition_bonus", "target": "reward_base", "label": "Standard" },
-      { "id": "e10", "source": "reward_bonus", "target": "success" },
-      { "id": "e11", "source": "reward_base", "target": "success" }
+      {
+        "id": "e1",
+        "source": "root",
+        "target": "check_cooldown"
+      },
+      {
+        "id": "e2",
+        "source": "check_cooldown",
+        "target": "dialog_quest_giver",
+        "label": "Available"
+      },
+      {
+        "id": "e3",
+        "source": "dialog_quest_giver",
+        "sourceHandle": "opt_accept",
+        "target": "stage_hunt",
+        "label": "Accept"
+      },
+      {
+        "id": "e3b",
+        "source": "dialog_quest_giver",
+        "sourceHandle": "opt_decline",
+        "target": "failure",
+        "label": "Decline"
+      },
+      {
+        "id": "e4",
+        "source": "stage_hunt",
+        "target": "location_forest"
+      },
+      {
+        "id": "e5",
+        "source": "stage_hunt",
+        "target": "combat_wolves"
+      },
+      {
+        "id": "e6",
+        "source": "location_forest",
+        "target": "condition_bonus"
+      },
+      {
+        "id": "e7",
+        "source": "combat_wolves",
+        "target": "condition_bonus"
+      },
+      {
+        "id": "e8",
+        "source": "condition_bonus",
+        "target": "reward_bonus",
+        "label": "Alpha Killed"
+      },
+      {
+        "id": "e9",
+        "source": "condition_bonus",
+        "target": "reward_base",
+        "label": "Standard"
+      },
+      {
+        "id": "e10",
+        "source": "reward_bonus",
+        "target": "success"
+      },
+      {
+        "id": "e11",
+        "source": "reward_base",
+        "target": "success"
+      }
     ]
   },
   "exportedAt": "2026-01-25T00:00:00.000Z"

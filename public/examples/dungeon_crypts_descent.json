@@ -8,7 +8,11 @@
       "type": "STATIC",
       "difficulty": "HARD",
       "estimatedDuration": 45,
-      "tags": ["dungeon", "boss", "group"],
+      "tags": [
+        "dungeon",
+        "boss",
+        "group"
+      ],
       "minPartySize": 3,
       "recommendedLevel": 25
     },
@@ -16,13 +20,22 @@
       {
         "id": "root",
         "type": "questRoot",
-        "position": { "x": 80, "y": 300 },
-        "data": { "label": "Dungeon Quest Start", "config": {} }
+        "position": {
+          "x": 112,
+          "y": 420
+        },
+        "data": {
+          "label": "Dungeon Quest Start",
+          "config": {}
+        }
       },
       {
         "id": "party_check",
         "type": "party",
-        "position": { "x": 280, "y": 300 },
+        "position": {
+          "x": 392,
+          "y": 420
+        },
         "data": {
           "label": "Form Party",
           "config": {
@@ -35,7 +48,10 @@
       {
         "id": "dialog_entrance",
         "type": "dialog",
-        "position": { "x": 480, "y": 300 },
+        "position": {
+          "x": 672,
+          "y": 420
+        },
         "data": {
           "label": "Crypt Keeper",
           "config": {
@@ -43,8 +59,14 @@
             "speakerId": "crypt_keeper_old",
             "text": "The crypts below are cursed. Turn back while you can!",
             "options": [
-              { "id": "opt_enter", "text": "We're prepared. Open the gates." },
-              { "id": "opt_decline", "text": "We need more time." }
+              {
+                "id": "opt_enter",
+                "text": "We're prepared. Open the gates."
+              },
+              {
+                "id": "opt_decline",
+                "text": "We need more time."
+              }
             ]
           }
         }
@@ -52,7 +74,10 @@
       {
         "id": "stage_level1",
         "type": "stage",
-        "position": { "x": 700, "y": 200 },
+        "position": {
+          "x": 980,
+          "y": 280
+        },
         "data": {
           "label": "Level 1: Entrance Hall",
           "config": {}
@@ -61,7 +86,10 @@
       {
         "id": "combat_skeletons1",
         "type": "combat",
-        "position": { "x": 900, "y": 150 },
+        "position": {
+          "x": 1260,
+          "y": 210
+        },
         "data": {
           "label": "Clear Skeletons",
           "config": {
@@ -73,7 +101,10 @@
       {
         "id": "trigger_trap1",
         "type": "trigger",
-        "position": { "x": 900, "y": 250 },
+        "position": {
+          "x": 1260,
+          "y": 350
+        },
         "data": {
           "label": "Avoid Arrow Traps",
           "config": {
@@ -86,7 +117,10 @@
       {
         "id": "stage_level2",
         "type": "stage",
-        "position": { "x": 1120, "y": 200 },
+        "position": {
+          "x": 1568,
+          "y": 280
+        },
         "data": {
           "label": "Level 2: Catacombs",
           "config": {}
@@ -95,7 +129,10 @@
       {
         "id": "objective_keys",
         "type": "objective",
-        "position": { "x": 1320, "y": 150 },
+        "position": {
+          "x": 1848,
+          "y": 210
+        },
         "data": {
           "label": "Collect Crypt Keys",
           "config": {
@@ -109,7 +146,10 @@
       {
         "id": "combat_elites",
         "type": "combat",
-        "position": { "x": 1320, "y": 250 },
+        "position": {
+          "x": 1848,
+          "y": 350
+        },
         "data": {
           "label": "Defeat Elite Undead",
           "config": {
@@ -121,7 +161,10 @@
       {
         "id": "stage_boss",
         "type": "stage",
-        "position": { "x": 1540, "y": 200 },
+        "position": {
+          "x": 2156,
+          "y": 280
+        },
         "data": {
           "label": "Boss: Skeleton Lord",
           "config": {}
@@ -130,7 +173,10 @@
       {
         "id": "combat_boss",
         "type": "combat",
-        "position": { "x": 1740, "y": 200 },
+        "position": {
+          "x": 2436,
+          "y": 280
+        },
         "data": {
           "label": "Defeat Skeleton Lord",
           "config": {
@@ -143,23 +189,40 @@
       {
         "id": "reward_loot",
         "type": "reward",
-        "position": { "x": 1940, "y": 120 },
+        "position": {
+          "x": 2716,
+          "y": 168
+        },
         "data": {
           "label": "Boss Loot",
           "config": {
             "items": [
-              { "id": "lords_crown", "count": 1, "rarity": "epic" },
-              { "id": "cursed_blade", "count": 1, "rarity": "rare" }
+              {
+                "id": "lords_crown",
+                "count": 1,
+                "rarity": "epic"
+              },
+              {
+                "id": "cursed_blade",
+                "count": 1,
+                "rarity": "rare"
+              }
             ],
             "experience": 5000,
-            "currency": { "gold": 500, "dungeon_tokens": 10 }
+            "currency": {
+              "gold": 500,
+              "dungeon_tokens": 10
+            }
           }
         }
       },
       {
         "id": "timer_challenge",
         "type": "timer",
-        "position": { "x": 700, "y": 400 },
+        "position": {
+          "x": 980,
+          "y": 560
+        },
         "data": {
           "label": "Speed Run Challenge",
           "config": {
@@ -171,11 +234,19 @@
       {
         "id": "reward_speed",
         "type": "reward",
-        "position": { "x": 1940, "y": 280 },
+        "position": {
+          "x": 2716,
+          "y": 392
+        },
         "data": {
           "label": "Speed Run Bonus",
           "config": {
-            "items": [{ "id": "mythic_chest", "count": 1 }],
+            "items": [
+              {
+                "id": "mythic_chest",
+                "count": 1
+              }
+            ],
             "title": "Crypt Speed Runner"
           }
         }
@@ -183,7 +254,10 @@
       {
         "id": "success",
         "type": "questSuccess",
-        "position": { "x": 2200, "y": 300 },
+        "position": {
+          "x": 3080,
+          "y": 420
+        },
         "data": {
           "label": "Crypts Cleared!",
           "config": {
@@ -194,7 +268,10 @@
       {
         "id": "failure",
         "type": "questFailure",
-        "position": { "x": 700, "y": 450 },
+        "position": {
+          "x": 980,
+          "y": 630
+        },
         "data": {
           "label": "Quest Abandoned",
           "config": {
@@ -206,7 +283,10 @@
       {
         "id": "comment_dungeon",
         "type": "comment",
-        "position": { "x": 80, "y": 100 },
+        "position": {
+          "x": 112,
+          "y": 140
+        },
         "data": {
           "label": "Dungeon Design",
           "config": {
@@ -216,24 +296,102 @@
       }
     ],
     "edges": [
-      { "id": "e1", "source": "root", "target": "party_check" },
-      { "id": "e2", "source": "party_check", "target": "dialog_entrance" },
-      { "id": "e3", "source": "dialog_entrance", "sourceHandle": "opt_enter", "target": "stage_level1" },
-      { "id": "e3b", "source": "dialog_entrance", "sourceHandle": "opt_decline", "target": "failure" },
-      { "id": "e4", "source": "stage_level1", "target": "combat_skeletons1" },
-      { "id": "e5", "source": "stage_level1", "target": "trigger_trap1" },
-      { "id": "e5b", "source": "stage_level1", "target": "timer_challenge", "style": { "strokeDasharray": "5,5" } },
-      { "id": "e6", "source": "combat_skeletons1", "target": "stage_level2" },
-      { "id": "e7", "source": "trigger_trap1", "target": "stage_level2" },
-      { "id": "e8", "source": "stage_level2", "target": "objective_keys" },
-      { "id": "e9", "source": "stage_level2", "target": "combat_elites" },
-      { "id": "e10", "source": "objective_keys", "target": "stage_boss" },
-      { "id": "e11", "source": "combat_elites", "target": "stage_boss" },
-      { "id": "e12", "source": "stage_boss", "target": "combat_boss" },
-      { "id": "e13", "source": "combat_boss", "target": "reward_loot" },
-      { "id": "e14", "source": "timer_challenge", "target": "reward_speed", "label": "If < 30min" },
-      { "id": "e15", "source": "reward_loot", "target": "success" },
-      { "id": "e16", "source": "reward_speed", "target": "success" }
+      {
+        "id": "e1",
+        "source": "root",
+        "target": "party_check"
+      },
+      {
+        "id": "e2",
+        "source": "party_check",
+        "target": "dialog_entrance"
+      },
+      {
+        "id": "e3",
+        "source": "dialog_entrance",
+        "sourceHandle": "opt_enter",
+        "target": "stage_level1"
+      },
+      {
+        "id": "e3b",
+        "source": "dialog_entrance",
+        "sourceHandle": "opt_decline",
+        "target": "failure"
+      },
+      {
+        "id": "e4",
+        "source": "stage_level1",
+        "target": "combat_skeletons1"
+      },
+      {
+        "id": "e5",
+        "source": "stage_level1",
+        "target": "trigger_trap1"
+      },
+      {
+        "id": "e5b",
+        "source": "stage_level1",
+        "target": "timer_challenge",
+        "style": {
+          "strokeDasharray": "5,5"
+        }
+      },
+      {
+        "id": "e6",
+        "source": "combat_skeletons1",
+        "target": "stage_level2"
+      },
+      {
+        "id": "e7",
+        "source": "trigger_trap1",
+        "target": "stage_level2"
+      },
+      {
+        "id": "e8",
+        "source": "stage_level2",
+        "target": "objective_keys"
+      },
+      {
+        "id": "e9",
+        "source": "stage_level2",
+        "target": "combat_elites"
+      },
+      {
+        "id": "e10",
+        "source": "objective_keys",
+        "target": "stage_boss"
+      },
+      {
+        "id": "e11",
+        "source": "combat_elites",
+        "target": "stage_boss"
+      },
+      {
+        "id": "e12",
+        "source": "stage_boss",
+        "target": "combat_boss"
+      },
+      {
+        "id": "e13",
+        "source": "combat_boss",
+        "target": "reward_loot"
+      },
+      {
+        "id": "e14",
+        "source": "timer_challenge",
+        "target": "reward_speed",
+        "label": "If < 30min"
+      },
+      {
+        "id": "e15",
+        "source": "reward_loot",
+        "target": "success"
+      },
+      {
+        "id": "e16",
+        "source": "reward_speed",
+        "target": "success"
+      }
     ]
   },
   "exportedAt": "2026-01-25T00:00:00.000Z"

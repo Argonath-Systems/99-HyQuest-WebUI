@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Stack, Text, Paper, Group, ActionIcon, ScrollArea, Tree, type TreeNodeData, Divider, Tooltip, Badge } from '@mantine/core';
-import { IconFolder, IconFile, IconChevronRight, IconEye, IconRoute } from '@tabler/icons-react';
+import { Stack, Text, Paper, Group, ScrollArea, Tree, type TreeNodeData, Divider, Badge, Tooltip } from '@mantine/core';
+import { IconFolder, IconFile, IconChevronRight, IconRoute } from '@tabler/icons-react';
 import type { Node, Edge } from '@xyflow/react';
-import { QuestLineModal } from './QuestLineModal';
+import { QuestLineGraphEditor } from './QuestLineGraphEditor';
+import type { QuestLineItem } from '../../types/questLine';
 
 interface QuestItem {
   id: string;
@@ -14,6 +15,7 @@ interface QuestItem {
 interface QuestLine {
   id: string;
   title: string;
+  description?: string;
   questIds: string[];
   sequential?: boolean;
 }
@@ -26,6 +28,7 @@ interface QuestHierarchyPanelProps {
   currentQuestId?: string;
   onQuestSwitch?: (questId: string) => void;
   questLines?: QuestLine[];
+  onQuestLineUpdate?: (questLine: QuestLineItem) => void;
 }
 
 export const QuestHierarchyPanel = ({ 
@@ -35,14 +38,42 @@ export const QuestHierarchyPanel = ({
   questCollection = [],
   currentQuestId,
   onQuestSwitch,
-  questLines = []
+  questLines = [],
+  onQuestLineUpdate,
 }: QuestHierarchyPanelProps) => {
-  const [selectedQuestLine, setSelectedQuestLine] = useState<QuestLine | null>(null);
+  const [selectedQuestLine, setSelectedQuestLine] = useState<QuestLineItem | null>(null);
   const [questLineModalOpened, setQuestLineModalOpened] = useState(false);
   
+  // Helper to determine quest status
+  const getQuestStatus = (quest: QuestItem): { status: string; color: string } => {
+    // Check if quest is currently active
+    if (quest.id === currentQuestId) {
+      return { status: 'Active', color: 'blue' };
+    }
+    
+    // Validate quest structure
+    const hasRoot = nodes.some(n => n.type === 'questRoot');
+    const hasTerminal = nodes.some(n => n.type === 'questSuccess' || n.type === 'questFailure');
+    
+    if (!hasRoot) {
+      return { status: 'Invalid', color: 'red' };
+    }
+    
+    if (!hasTerminal) {
+      return { status: 'Incomplete', color: 'yellow' };
+    }
+    
+    return { status: 'Valid', color: 'green' };
+  };
+  
   const handleQuestLineClick = (questLine: QuestLine) => {
-    setSelectedQuestLine(questLine);
+    setSelectedQuestLine(questLine as QuestLineItem);
     setQuestLineModalOpened(true);
+  };
+
+  const handleQuestLineSave = (questLine: QuestLineItem) => {
+    onQuestLineUpdate?.(questLine);
+    setQuestLineModalOpened(false);
   };
 
   // Build tree structure from nodes and edges
@@ -137,44 +168,45 @@ export const QuestHierarchyPanel = ({
               <Group justify="space-between">
                 <Text size="xs" fw={600} c="dimmed">Quest Collection ({questCollection.length})</Text>
               </Group>
-              {questCollection.map((quest) => (
-                <Paper 
-                  key={quest.id} 
-                  p="xs" 
-                  withBorder 
-                  style={{ 
-                    cursor: 'pointer',
-                    backgroundColor: quest.id === currentQuestId ? 'rgba(212, 175, 55, 0.1)' : undefined,
-                    borderColor: quest.id === currentQuestId ? '#d4af37' : undefined,
-                  }}
-                >
-                  <Group justify="space-between">
-                    <Group gap="xs">
-                      <IconFolder size={14} color="#d4af37" />
-                      <Stack gap={0}>
-                        <Text size="sm" fw={quest.id === currentQuestId ? 600 : 400}>
-                          {quest.title}
-                        </Text>
-                        <Text size="xs" c="dimmed">
-                          {quest.nodeCount} nodes
-                        </Text>
-                      </Stack>
+              {questCollection.map((quest) => {
+                const { status, color } = getQuestStatus(quest);
+                return (
+                  <Paper 
+                    key={quest.id} 
+                    p="xs" 
+                    withBorder 
+                    style={{ 
+                      cursor: 'pointer',
+                      backgroundColor: quest.id === currentQuestId ? 'rgba(212, 175, 55, 0.1)' : undefined,
+                      borderColor: quest.id === currentQuestId ? '#d4af37' : undefined,
+                    }}
+                    onClick={() => onQuestSwitch && onQuestSwitch(quest.id)}
+                  >
+                    <Group justify="space-between" wrap="nowrap">
+                      <Group gap="xs" style={{ flex: 1, minWidth: 0 }}>
+                        <IconFolder size={14} color="#d4af37" style={{ flexShrink: 0 }} />
+                        <Stack gap={0} style={{ flex: 1, minWidth: 0 }}>
+                          <Tooltip label={quest.title} disabled={quest.title.length <= 25}>
+                            <Text 
+                              size="sm" 
+                              fw={quest.id === currentQuestId ? 600 : 400}
+                              truncate
+                            >
+                              {quest.title}
+                            </Text>
+                          </Tooltip>
+                          <Text size="xs" c="dimmed">
+                            {quest.nodeCount} nodes
+                          </Text>
+                        </Stack>
+                      </Group>
+                      <Badge size="xs" color={color} variant="light" style={{ flexShrink: 0 }}>
+                        {status}
+                      </Badge>
                     </Group>
-                    {quest.id !== currentQuestId && onQuestSwitch && (
-                      <Tooltip label="View Quest">
-                        <ActionIcon 
-                          size="sm" 
-                          variant="subtle" 
-                          color="blue"
-                          onClick={() => onQuestSwitch(quest.id)}
-                        >
-                          <IconEye size={14} />
-                        </ActionIcon>
-                      </Tooltip>
-                    )}
-                  </Group>
-                </Paper>
-              ))}
+                  </Paper>
+                );
+              })}
             </Stack>
           </>
         )}
@@ -199,15 +231,17 @@ export const QuestHierarchyPanel = ({
                   }}
                   onClick={() => handleQuestLineClick(questLine)}
                 >
-                  <Group justify="space-between" mb={4}>
-                    <Group gap="xs">
-                      <IconRoute size={14} color="#7950f2" />
-                      <Text size="sm" fw={500} c="#7950f2">
-                        {questLine.title}
-                      </Text>
+                  <Group justify="space-between" mb={4} wrap="nowrap">
+                    <Group gap="xs" style={{ flex: 1, minWidth: 0 }}>
+                      <IconRoute size={14} color="#7950f2" style={{ flexShrink: 0 }} />
+                      <Tooltip label={questLine.title} disabled={questLine.title.length <= 20}>
+                        <Text size="sm" fw={500} c="#7950f2" truncate>
+                          {questLine.title}
+                        </Text>
+                      </Tooltip>
                     </Group>
                     {questLine.sequential && (
-                      <Badge size="xs" color="violet" variant="light">
+                      <Badge size="xs" color="violet" variant="light" style={{ flexShrink: 0 }}>
                         Sequential
                       </Badge>
                     )}
@@ -216,9 +250,9 @@ export const QuestHierarchyPanel = ({
                     {questLine.questIds.map((questId, index) => {
                       const quest = questCollection.find(q => q.id === questId);
                       return quest ? (
-                        <Group key={questId} gap={4}>
-                          <Text size="xs" c="dimmed">{index + 1}.</Text>
-                          <Text size="xs" lineClamp={1}>{quest.title}</Text>
+                        <Group key={questId} gap={4} wrap="nowrap" style={{ minWidth: 0 }}>
+                          <Text size="xs" c="dimmed" style={{ flexShrink: 0 }}>{index + 1}.</Text>
+                          <Text size="xs" lineClamp={1} style={{ flex: 1 }}>{quest.title}</Text>
                         </Group>
                       ) : null;
                     })}
@@ -230,12 +264,12 @@ export const QuestHierarchyPanel = ({
         )}
       </ScrollArea>
 
-      <QuestLineModal
+      <QuestLineGraphEditor
         questLine={selectedQuestLine}
         questCollection={questCollection}
         opened={questLineModalOpened}
         onClose={() => setQuestLineModalOpened(false)}
-        onQuestSwitch={onQuestSwitch}
+        onSave={handleQuestLineSave}
       />
     </Stack>
   );
