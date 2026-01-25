@@ -27,6 +27,7 @@ import { NodePalette } from '../components/GraphEditor/NodePalette';
 import { PropertiesInspector } from '../components/GraphEditor/PropertiesInspector';
 import { QuestMetadataEditor } from '../components/QuestMetadataEditor';
 import { useHistoryState } from '../hooks/useHistoryState';
+import { useUnsavedChanges } from '../hooks/useUnsavedChanges';
 
 let nodeId = 0;
 const getNodeId = () => `node_${nodeId++}`;
@@ -57,9 +58,14 @@ const EditorContent = () => {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [metadataEditorOpened, setMetadataEditorOpened] = useState(false);
+  const [initialState, setInitialState] = useState<string>('');
   
   const nodes = graphState.nodes;
   const edges = graphState.edges;
+
+  // Track unsaved changes by comparing current state to initial
+  const currentState = JSON.stringify({ nodes, edges, metadata: quest?.metadata });
+  const hasUnsavedChanges = currentState !== initialState && !loading;
 
   useEffect(() => {
     if (questId && questId !== 'new') {
@@ -79,6 +85,15 @@ const EditorContent = () => {
       const loadedEdges = response.data.edges as unknown as Edge[] || [];
       
       resetHistory({ nodes: loadedNodes, edges: loadedEdges });
+      
+      // Set initial state for unsaved changes tracking
+      setInitialState(
+        JSON.stringify({
+          nodes: loadedNodes,
+          edges: loadedEdges,
+          metadata: response.data.metadata,
+        })
+      );
     } catch (error) {
       notifications.show({
         title: 'Error',
@@ -99,19 +114,31 @@ const EditorContent = () => {
       data: { label: 'New Quest', config: { frequency: 'ONCE', cooldown: 0 } },
     };
 
+    const metadata = {
+      title: 'New Quest',
+      description: '',
+      category: '',
+      type: 'STATIC',
+      isDraft: true,
+    };
+
     resetHistory({ nodes: [initialNode], edges: [] });
     setQuest({
       id: 'new',
       nodes: [initialNode as any],
       edges: [],
-      metadata: {
-        title: 'New Quest',
-        description: '',
-        category: '',
-        type: 'STATIC',
-        isDraft: true,
-      },
+      metadata,
     });
+
+    // Set initial state for unsaved changes tracking
+    setInitialState(
+      JSON.stringify({
+        nodes: [initialNode],
+        edges: [],
+        metadata,
+      })
+    );
+    
     setLoading(false);
   };
 
@@ -247,6 +274,11 @@ const EditorContent = () => {
         message: 'Quest saved successfully',
         color: 'green',
       });
+
+      // Update initial state after successful save
+      setInitialState(
+        JSON.stringify({ nodes, edges, metadata: quest.metadata })
+      );
     } catch (error) {
       notifications.show({
         title: 'Error',
@@ -269,6 +301,12 @@ const EditorContent = () => {
   const handleMetadataSave = (metadata: any) => {
     setQuest((prev) => (prev ? { ...prev, metadata } : null));
   };
+
+  // Track unsaved changes with navigation blocker
+  useUnsavedChanges({
+    when: hasUnsavedChanges,
+    onSave: handleSave,
+  });
 
   if (loading) {
     return (
