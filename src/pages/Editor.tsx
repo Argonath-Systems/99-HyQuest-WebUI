@@ -632,7 +632,7 @@ const EditorContent = () => {
       <AppShell.Header>
         <Group h="100%" px="md" justify="space-between">
           <Group>
-            <Title order={4} c="gold">HyQuestUI</Title>
+            <Title order={4} c="gold">The King's Canvas</Title>
             {validation.warnings.length > 0 && (
               <Tooltip label={validation.warnings.join('\n')} multiline w={300}>
                 <Badge

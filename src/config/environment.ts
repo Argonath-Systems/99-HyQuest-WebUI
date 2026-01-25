@@ -17,7 +17,7 @@ export const ENV = {
   DEFAULT_PASSWORD: import.meta.env.VITE_DEFAULT_PASSWORD || 'demo',
   
   // Application
-  APP_NAME: import.meta.env.VITE_APP_NAME || 'HyQuestUI',
+  APP_NAME: import.meta.env.VITE_APP_NAME || 'The King\'s Canvas',
   APP_VERSION: import.meta.env.VITE_APP_VERSION || '1.0.0',
   
   // Feature flags
