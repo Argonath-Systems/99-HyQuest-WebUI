@@ -6,7 +6,7 @@ FROM node:22.12-alpine AS builder
 WORKDIR /app
 
 # Copy package files
-COPY package.json package-lock.json* ./
+COPY package.json package-lock.json ./
 
 # Install dependencies
 RUN npm ci
@@ -42,7 +42,7 @@ FROM node:22.12-alpine AS development
 WORKDIR /app
 
 # Install dependencies
-COPY package.json package-lock.json* ./
+COPY package.json package-lock.json ./
 RUN npm ci
 
 # Copy source files
