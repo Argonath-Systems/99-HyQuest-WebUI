@@ -51,7 +51,7 @@ export const Login = () => {
         });
         navigate('/');
       }
-    } catch (error) {
+    } catch {
       notifications.show({
         title: 'Error',
         message: 'Invalid credentials. Please try again.',

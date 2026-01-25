@@ -26,7 +26,7 @@ interface QuestCollectionItem {
   id: string;
   title: string;
   nodeCount: number;
-  metadata?: any;
+  metadata?: Record<string, unknown>;
 }
 
 interface QuestLineGraphEditorProps {
@@ -38,7 +38,7 @@ interface QuestLineGraphEditorProps {
 }
 
 // Custom node component for quest nodes in the quest line graph
-const QuestLineNodeComponent = ({ data }: any) => {
+const QuestLineNodeComponent = ({ data }: { data: { title: string; id: string; nodeCount: number } }) => {
   return (
     <div
       style={{

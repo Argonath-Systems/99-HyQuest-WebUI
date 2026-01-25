@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import {
   Modal,
   TextInput,
@@ -60,19 +60,16 @@ export const QuestMetadataEditor = ({
   metadata,
   onSave,
 }: QuestMetadataEditorProps) => {
-  const [formData, setFormData] = useState<QuestMetadata>({
+  // Initialize directly from metadata prop
+  const initialData: QuestMetadata = metadata || {
     title: '',
     description: '',
     category: '',
     type: 'STATIC',
     isDraft: true,
-  });
-
-  useEffect(() => {
-    if (metadata) {
-      setFormData(metadata);
-    }
-  }, [metadata]);
+  };
+  
+  const [formData, setFormData] = useState<QuestMetadata>(initialData);
 
   const handleSubmit = () => {
     onSave(formData);
@@ -111,7 +108,7 @@ export const QuestMetadataEditor = ({
           data={QUEST_TYPES}
           value={formData.type || 'STATIC'}
           onChange={(value) =>
-            setFormData({ ...formData, type: value as any })
+            setFormData({ ...formData, type: value || 'STATIC' })
           }
         />
 

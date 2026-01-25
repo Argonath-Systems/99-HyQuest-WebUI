@@ -8,7 +8,7 @@ interface NodePropertiesModalProps {
   opened: boolean;
   onClose: () => void;
   node: Node | null;
-  onUpdate: (nodeId: string, data: any) => void;
+  onUpdate: (nodeId: string, data: Record<string, unknown>) => void;
   onDelete: (nodeId: string) => void;
 }
 
@@ -26,7 +26,7 @@ export const NodePropertiesModal = ({
   const [loadingResources, setLoadingResources] = useState(false);
   
   // Form fields for different node types
-  const [formFields, setFormFields] = useState<Record<string, any>>({});
+  const [formFields, setFormFields] = useState<Record<string, unknown>>({});
 
   useEffect(() => {
     if (node) {
@@ -55,13 +55,13 @@ export const NodePropertiesModal = ({
           if (resourceType) {
             const response = await apiClient.getResources(resourceType);
             if (response.data) {
-              setResources(response.data.map((r: any) => ({ value: r.id, label: r.name })));
+              setResources(response.data.map((r: { id: string; name: string }) => ({ value: r.id, label: r.name })));
             }
           } else {
             setResources([]);
           }
-        } catch (error) {
-          console.error('Failed to fetch resources', error);
+        } catch (_err) {
+          console.error('Failed to fetch resources', _err);
           setResources([]);
         } finally {
           setLoadingResources(false);
@@ -83,7 +83,7 @@ export const NodePropertiesModal = ({
         config: finalConfig,
       });
       onClose();
-    } catch (error) {
+    } catch {
       alert('Invalid JSON in configuration');
     }
   };
@@ -96,7 +96,7 @@ export const NodePropertiesModal = ({
     }
   };
 
-  const updateFormField = (key: string, value: any) => {
+  const updateFormField = (key: string, value: unknown) => {
     const updated = { ...formFields, [key]: value };
     setFormFields(updated);
     setConfig(JSON.stringify(updated, null, 2));
@@ -161,7 +161,7 @@ export const NodePropertiesModal = ({
         );
 
       case 'dialog':
-      case 'Dialog':
+      case 'Dialog': {
         const choices = (formFields.options || formFields.choices || []) as Array<{ id: string; text: string; next?: string }>;
         return (
           <>
@@ -252,6 +252,7 @@ export const NodePropertiesModal = ({
             </Stack>
           </>
         );
+      }
 
       case 'condition':
         return (
@@ -503,7 +504,9 @@ export const NodePropertiesModal = ({
               setConfig(e.target.value);
               try {
                 setFormFields(JSON.parse(e.target.value));
-              } catch {}
+              } catch {
+                // Ignore parse errors during typing
+              }
             }}
             minRows={5}
           />
@@ -549,7 +552,9 @@ export const NodePropertiesModal = ({
                 setConfig(value);
                 try {
                   setFormFields(JSON.parse(value));
-                } catch {}
+                } catch {
+                  // Ignore parse errors during typing
+                }
               }}
               minRows={10}
               maxRows={20}

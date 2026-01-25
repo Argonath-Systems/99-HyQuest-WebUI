@@ -6,7 +6,7 @@ interface QuestCollectionItem {
   id: string;
   title: string;
   nodeCount: number;
-  metadata?: any;
+  metadata?: Record<string, unknown>;
 }
 
 interface QuestLineModalProps {

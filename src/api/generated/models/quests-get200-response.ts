@@ -1,5 +1,4 @@
 /* tslint:disable */
-/* eslint-disable */
 /**
  * HyQuestUI API
  * API for the Hytale Quest Designer (HyQuestUI) to communicate with the Hytale Server Plugin via Nitrado Web Servlet.
@@ -14,7 +13,7 @@
 
 
 // May contain unused imports in some cases
-// @ts-ignore
+// @ts-expect-error -- May contain unused imports in some cases
 import type { QuestSummary } from './quest-summary';
 
 export interface QuestsGet200Response {

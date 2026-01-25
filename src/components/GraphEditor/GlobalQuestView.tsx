@@ -1,5 +1,5 @@
-import { useCallback, useMemo } from 'react';
-import { Modal, Box, Text, Group, Button } from '@mantine/core';
+import { useMemo } from 'react';
+import { Modal, Text } from '@mantine/core';
 import {
   ReactFlow,
   ReactFlowProvider,
@@ -17,7 +17,9 @@ import '@xyflow/react/dist/style.css';
 interface QuestCollectionItem {
   id: string;
   title: string;
-  metadata: any;
+  metadata: {
+    [key: string]: unknown;
+  };
   nodes: Node[];
   edges: Edge[];
 }
@@ -83,8 +85,8 @@ const GlobalQuestGraph = ({ quests, currentQuestId, onSelectQuest }: Omit<Global
     });
   }, [quests, currentQuestId, onSelectQuest]);
 
-  const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
-  const [edges, setEdges, onEdgesChange] = useEdgesState([]);
+  const [nodes, , onNodesChange] = useNodesState(initialNodes);
+  const [edges, , onEdgesChange] = useEdgesState([]);
 
   return (
     <div style={{ width: '100%', height: '100%' }}>

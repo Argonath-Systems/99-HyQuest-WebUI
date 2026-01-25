@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   AppShell,
@@ -32,9 +32,9 @@ export const Dashboard = () => {
 
   useEffect(() => {
     loadQuests();
-  }, [page, search, typeFilter]);
+  }, [page, search, typeFilter, loadQuests]);
 
-  const loadQuests = async () => {
+  const loadQuests = useCallback(async () => {
     try {
       setLoading(true);
       const response = await apiClient.questsGet(
@@ -46,11 +46,12 @@ export const Dashboard = () => {
       );
       
       // Handle both mock API (quests) and real API (items) response formats
-      const questList = (response.data as any).quests || (response.data as any).items || [];
-      const total = (response.data as any).total || 0;
+      const responseData = response.data as { quests?: QuestSummary[]; items?: QuestSummary[]; total?: number };
+      const questList = responseData.quests || responseData.items || [];
+      const total = responseData.total || 0;
       setQuests(questList);
       setTotalPages(Math.ceil(total / 20));
-    } catch (error) {
+    } catch {
       notifications.show({
         title: 'Error',
         message: 'Failed to load quests',
@@ -59,7 +60,7 @@ export const Dashboard = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [page, search, typeFilter]);
 
   const handleCreateQuest = () => {
     navigate('/editor/new');
@@ -80,7 +81,7 @@ export const Dashboard = () => {
         color: 'green',
       });
       loadQuests();
-    } catch (error) {
+    } catch {
       notifications.show({
         title: 'Error',
         message: 'Failed to delete quest',

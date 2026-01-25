@@ -1,5 +1,6 @@
 import axios, { type AxiosInstance, type AxiosError } from 'axios';
 import { Configuration, DefaultApi } from './generated';
+import type { AuthLoginPostRequest, CreateQuestRequest, TemplatesPostRequest, DebugSimulatePostRequest, QuestDefinition } from './generated';
 import { ENV, isPublicMode } from '../config/environment';
 import { mockApiClient } from './mockApi';
 
@@ -79,7 +80,8 @@ export const apiClient = {
       return mockApiClient.login(credentials.username, credentials.password);
     }
     const api = createRealApiClient();
-    return api.authLoginPost(credentials as any);
+    const request: AuthLoginPostRequest = credentials;
+    return api.authLoginPost(request);
   },
 
   // Quest endpoints
@@ -90,7 +92,7 @@ export const apiClient = {
     const api = createRealApiClient();
     // Real API signature: questsGet(type?, category?, tags?, search?, minLevel?, maxLevel?, author?, isDraft?, page?, pageSize?, sort?)
     return api.questsGet(
-      type as any,      // type
+      type,             // type
       undefined,        // category
       undefined,        // tags
       search,           // search
@@ -117,10 +119,11 @@ export const apiClient = {
       return mockApiClient.createQuest(createRequest);
     }
     const api = createRealApiClient();
-    return api.questsPost(createRequest as any);
+    const request: CreateQuestRequest = createRequest as CreateQuestRequest;
+    return api.questsPost(request);
   },
 
-  async questsQuestIdPut(questId: string, quest: any) {
+  async questsQuestIdPut(questId: string, quest: QuestDefinition) {
     if (isPublicMode()) {
       return mockApiClient.updateQuest(questId, quest);
     }
@@ -150,7 +153,8 @@ export const apiClient = {
       return mockApiClient.createTemplate(data);
     }
     const api = createRealApiClient();
-    return api.templatesPost(data as any);
+    const request: TemplatesPostRequest = { name: data.name, description: data.description };
+    return api.templatesPost(request);
   },
 
   async templatesTemplateIdDelete(templateId: string) {
@@ -158,7 +162,7 @@ export const apiClient = {
       return mockApiClient.deleteTemplate(templateId);
     }
     // Method might not exist in generated API, using workaround
-    return { data: { success: true } } as any;
+    return { data: { success: true } };
   },
 
   // Analytics endpoints  
@@ -167,7 +171,7 @@ export const apiClient = {
       return mockApiClient.getAnalytics(questId);
     }
     // Method might not exist in generated API, using workaround
-    return { data: {} } as any;
+    return { data: {} };
   },
 
   // Version endpoints
@@ -194,7 +198,8 @@ export const apiClient = {
       return mockApiClient.simulateQuest(questId, playerId);
     }
     const api = createRealApiClient();
-    return api.debugSimulatePost({ questId, playerId } as any);
+    const request: DebugSimulatePostRequest = { questId };
+    return api.debugSimulatePost(request);
   },
 };
 

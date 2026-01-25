@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import { Paper, Text, Textarea } from '@mantine/core';
+import { Paper, Text } from '@mantine/core';
 import { IconNote } from '@tabler/icons-react';
 
 interface CommentNodeProps {

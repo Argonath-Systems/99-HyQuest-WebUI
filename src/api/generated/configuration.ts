@@ -31,8 +31,8 @@ export interface ConfigurationParameters {
     awsv4?: AWSv4Configuration;
     basePath?: string;
     serverIndex?: number;
-    baseOptions?: any;
-    formDataCtor?: new () => any;
+    baseOptions?: Record<string, unknown>;
+    formDataCtor?: new () => FormData;
 }
 
 export class Configuration {
@@ -77,7 +77,7 @@ export class Configuration {
     /**
      * base options for axios calls
      */
-    baseOptions?: any;
+    baseOptions?: Record<string, unknown>;
     /**
      * The FormData constructor that will be used to create multipart form data
      * requests. You can inject this here so that execution environments that
@@ -85,7 +85,7 @@ export class Configuration {
      *
      * @type {new () => FormData}
      */
-    formDataCtor?: new () => any;
+    formDataCtor?: new () => FormData;
 
     constructor(param: ConfigurationParameters = {}) {
         this.apiKey = param.apiKey;
@@ -115,7 +115,7 @@ export class Configuration {
      * @return True if the given MIME is JSON, false otherwise.
      */
     public isJsonMime(mime: string): boolean {
-        const jsonMime: RegExp = new RegExp('^(application\/json|[^;/ \t]+\/[^;/ \t]+[+]json)[ \t]*(;.*)?$', 'i');
+        const jsonMime: RegExp = new RegExp('^(application/json|[^;/ ]+/[^;/ ]+[+]json)[ ]*(;.*)?$', 'i');
         return mime !== null && (jsonMime.test(mime) || mime.toLowerCase() === 'application/json-patch+json');
     }
 }

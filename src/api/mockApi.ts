@@ -6,11 +6,14 @@
 import type { 
   QuestDefinition, 
   QuestSummary,
+  QuestTemplate,
+  QuestVersion,
+  GraphNode,
 } from './generated';
 
 // In-memory storage for public mode
-let mockQuests: Map<string, QuestDefinition> = new Map();
-let mockTemplates: Map<string, any> = new Map();
+const mockQuests: Map<string, QuestDefinition> = new Map();
+const mockTemplates: Map<string, QuestTemplate> = new Map();
 let mockToken: string | null = null;
 let nextQuestId = 1;
 let nextTemplateId = 1;
@@ -28,7 +31,7 @@ const initializeMockData = () => {
           label: 'Sample Quest',
           config: { frequency: 'ONCE', cooldown: 0 }
         },
-      } as any,
+      } as GraphNode,
       {
         id: 'stage_1',
         type: 'stage',
@@ -37,7 +40,7 @@ const initializeMockData = () => {
           label: 'First Stage',
           config: { description: 'Complete the first objective' }
         },
-      } as any,
+      } as GraphNode,
     ],
     edges: [
       {
@@ -46,7 +49,7 @@ const initializeMockData = () => {
         target: 'stage_1',
         type: 'smoothstep',
         animated: true,
-      } as any,
+      },
     ],
     metadata: {
       title: 'Sample Quest',
@@ -132,7 +135,7 @@ export const mockApiClient = {
       id: q.id!,
       title: q.metadata?.title || 'Untitled',
       description: q.metadata?.description || '',
-      type: q.metadata?.type as any,
+      type: q.metadata?.type as string,
       status: q.metadata?.isDraft ? 'DRAFT' : 'PUBLISHED',
       createdAt: q.metadata?.createdAt,
       updatedAt: q.metadata?.updatedAt,
@@ -169,7 +172,7 @@ export const mockApiClient = {
         type: 'questRoot',
         position: { x: 250, y: 100 },
         data: { label: data.title, config: { frequency: 'ONCE', cooldown: 0 } },
-      } as any],
+      } as GraphNode],
       edges: [],
       metadata: {
         title: data.title,
@@ -236,11 +239,11 @@ export const mockApiClient = {
       throw new Error('Quest not found');
     }
     
-    const template: any = {
+    const template: QuestTemplate = {
       id: `template_${nextTemplateId++}`,
       name: data.name,
       description: data.description,
-      questDefinition: quest,
+      definition: quest,
       createdAt: new Date().toISOString(),
     };
     
@@ -323,33 +326,27 @@ export const mockApiClient = {
   },
 
   // Versions
-  async getVersions(questId: string) {
+  async getVersions() {
     await new Promise(resolve => setTimeout(resolve, 300));
     
-    const versions: any[] = [
+    const versions: QuestVersion[] = [
       {
-        id: `${questId}_v1`,
-        questId,
         version: '1',
         author: 'admin',
-        createdAt: new Date(Date.now() - 86400000 * 7).toISOString(),
-        comment: 'Initial version',
+        timestamp: new Date(Date.now() - 86400000 * 7).toISOString(),
+        changeDescription: 'Initial version',
       },
       {
-        id: `${questId}_v2`,
-        questId,
         version: '2',
         author: 'admin',
-        createdAt: new Date(Date.now() - 86400000 * 3).toISOString(),
-        comment: 'Added reward stage',
+        timestamp: new Date(Date.now() - 86400000 * 3).toISOString(),
+        changeDescription: 'Added reward stage',
       },
       {
-        id: `${questId}_v3`,
-        questId,
         version: '3',
         author: 'admin',
-        createdAt: new Date().toISOString(),
-        comment: 'Current version',
+        timestamp: new Date().toISOString(),
+        changeDescription: 'Current version',
       },
     ];
     

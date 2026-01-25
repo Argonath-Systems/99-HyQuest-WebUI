@@ -1,5 +1,4 @@
 /* tslint:disable */
-/* eslint-disable */
 /**
  * HyQuestUI API
  * API for the Hytale Quest Designer (HyQuestUI) to communicate with the Hytale Server Plugin via Nitrado Web Servlet.
@@ -14,13 +13,15 @@
 
 
 // May contain unused imports in some cases
-// @ts-ignore
+// @ts-expect-error -- May contain unused imports in some cases
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 import type { DialogNodeAllOfData } from './dialog-node-all-of-data';
 // May contain unused imports in some cases
-// @ts-ignore
+// @ts-expect-error -- May contain unused imports in some cases
 import type { GraphNode } from './graph-node';
 // May contain unused imports in some cases
-// @ts-ignore
+// @ts-expect-error -- May contain unused imports in some cases
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 import type { GraphNodePosition } from './graph-node-position';
 
 /**

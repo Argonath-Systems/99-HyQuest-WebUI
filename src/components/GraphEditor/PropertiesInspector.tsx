@@ -6,7 +6,7 @@ import type { Node } from '@xyflow/react';
 
 interface PropertiesInspectorProps {
   selectedNode: Node | null;
-  onUpdateNode: (nodeId: string, data: any) => void;
+  onUpdateNode: (nodeId: string, data: Record<string, unknown>) => void;
   onDeleteNode: (nodeId: string) => void;
 }
 
@@ -30,8 +30,8 @@ export const PropertiesInspector = ({ selectedNode, onUpdateNode, onDeleteNode }
 
   useEffect(() => {
     if (selectedNode) {
-      const data = selectedNode.data as any;
-      const config = data.config || {};
+      const data = selectedNode.data as Record<string, unknown>;
+      const config = (data.config || {}) as Record<string, unknown>;
       
       form.setValues({
         label: data.label || '',
@@ -48,12 +48,13 @@ export const PropertiesInspector = ({ selectedNode, onUpdateNode, onDeleteNode }
         event: config.event || '',
       });
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedNode?.id]);
 
   const handleSubmit = (values: typeof form.values) => {
     if (!selectedNode) return;
 
-    const config: any = {};
+    const config: Record<string, unknown> = {};
     
     // Add relevant config based on node type
     if (selectedNode.type === 'questRoot') {

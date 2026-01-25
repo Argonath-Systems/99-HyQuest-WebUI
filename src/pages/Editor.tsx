@@ -49,7 +49,7 @@ const examplesInitialized = { current: false };
 interface QuestCollectionItem {
   id: string;
   title: string;
-  metadata: any;
+  metadata: Record<string, unknown>;
   nodes: Node[];
   edges: Edge[];
 }
@@ -98,9 +98,9 @@ const EditorContent = () => {
     } else {
       initializeNewQuest();
     }
-  }, [questId]);
+  }, [questId, loadQuest, initializeNewQuest]);
 
-  const loadQuest = async () => {
+  const loadQuest = useCallback(async () => {
     try {
       setLoading(true);
       const response = await apiClient.questsQuestIdGet(questId!);
@@ -119,7 +119,7 @@ const EditorContent = () => {
           metadata: response.data.metadata,
         })
       );
-    } catch (error) {
+    } catch {
       notifications.show({
         title: 'Error',
         message: 'Failed to load quest',
@@ -129,9 +129,9 @@ const EditorContent = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [questId, resetHistory, navigate]);
 
-  const initializeNewQuest = async () => {
+  const initializeNewQuest = useCallback(async () => {
     // Prevent duplicate initialization in React StrictMode
     if (examplesInitialized.current) {
       return;
@@ -187,8 +187,8 @@ const EditorContent = () => {
       
       setQuest({
         id: firstQuest.id,
-        nodes: firstQuest.nodes as any,
-        edges: firstQuest.edges as any,
+        nodes: firstQuest.nodes as unknown as QuestDefinition['nodes'],
+        edges: firstQuest.edges as unknown as QuestDefinition['edges'],
         metadata: firstQuest.metadata,
       });
       
@@ -244,7 +244,7 @@ const EditorContent = () => {
       resetHistory({ nodes: [initialNode], edges: [] });
       setQuest({
         id: 'new',
-        nodes: [initialNode as any],
+        nodes: [initialNode] as unknown as QuestDefinition['nodes'],
         edges: [],
         metadata,
       });
@@ -259,7 +259,7 @@ const EditorContent = () => {
     }
     
     setLoading(false);
-  };
+  }, [resetHistory]);
 
   const onNodesChange = useCallback(
     (changes: NodeChange[]) => {
@@ -358,7 +358,7 @@ const EditorContent = () => {
     event.dataTransfer.effectAllowed = 'move';
   }, []);
 
-  const handleUpdateNode = useCallback((nodeId: string, data: any) => {
+  const handleUpdateNode = useCallback((nodeId: string, data: Record<string, unknown>) => {
     setGraphState((prev) => ({
       ...prev,
       nodes: prev.nodes.map((node) =>
@@ -406,7 +406,7 @@ const EditorContent = () => {
     resetHistory({ nodes: [initialNode], edges: [] });
     setQuest({
       id: 'new',
-      nodes: [initialNode as any],
+      nodes: [initialNode] as unknown as QuestDefinition['nodes'],
       edges: [],
       metadata,
     });
@@ -491,7 +491,7 @@ const EditorContent = () => {
             message: 'Quest data loaded.',
             color: 'green',
           });
-        } catch (error) {
+        } catch {
           notifications.show({
             title: 'Import Failed',
             message: 'Invalid JSON or unsupported format',
@@ -573,8 +573,8 @@ const EditorContent = () => {
     
     setQuest({
       id: questToLoad.id,
-      nodes: questToLoad.nodes as any,
-      edges: questToLoad.edges as any,
+      nodes: questToLoad.nodes as unknown as QuestDefinition['nodes'],
+      edges: questToLoad.edges as unknown as QuestDefinition['edges'],
       metadata: questToLoad.metadata,
     });
     
@@ -593,11 +593,11 @@ const EditorContent = () => {
     });
   }, [questCollection, resetHistory]);
 
-  const handleMetadataSave = (metadata: any) => {
+  const handleMetadataSave = (metadata: QuestDefinition['metadata']) => {
     setQuest((prev) => (prev ? { ...prev, metadata } : null));
   };
 
-  const handleQuestLineUpdate = (updatedQuestLine: any) => {
+  const handleQuestLineUpdate = (updatedQuestLine: { id: string; title: string; description?: string; questIds: string[]; sequential?: boolean }) => {
     setQuestLines((prev) =>
       prev.map((ql) => (ql.id === updatedQuestLine.id ? updatedQuestLine : ql))
     );
