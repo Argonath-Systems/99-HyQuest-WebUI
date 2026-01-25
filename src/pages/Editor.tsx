@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback, useRef, type DragEvent } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { AppShell, Group, Button, Title, Loader, Center, Tooltip, ActionIcon } from '@mantine/core';
-import { IconDeviceFloppy, IconPlayerPlay, IconArrowBackUp, IconArrowForwardUp, IconSettings } from '@tabler/icons-react';
+import { AppShell, Group, Button, Title, Loader, Center, Tooltip, Badge } from '@mantine/core';
+import { IconPlayerPlay, IconArrowBackUp, IconArrowForwardUp, IconSettings, IconDownload, IconUpload, IconAlertTriangle } from '@tabler/icons-react';
 import {
   ReactFlow,
   Background,
@@ -27,12 +27,13 @@ import { nodeTypes } from '../components/GraphEditor';
 import { NodePalette } from '../components/GraphEditor/NodePalette';
 import { QuestHierarchyPanel } from '../components/GraphEditor/QuestHierarchyPanel';
 import { NodePropertiesModal } from '../components/GraphEditor/NodePropertiesModal';
-import { GlobalQuestView } from '../components/GraphEditor/GlobalQuestView';
+import { convertCustomNPCsQuest, convertBetterQuestingQuest } from '../utils/questConverters';
 import { FileMenu } from '../components/GraphEditor/FileMenu';
 import { QuestNameOverlay } from '../components/GraphEditor/QuestNameOverlay';
 import { QuestMetadataEditor } from '../components/QuestMetadataEditor';
 import { useHistoryState } from '../hooks/useHistoryState';
 import { useUnsavedChanges } from '../hooks/useUnsavedChanges';
+import { validateQuest } from '../utils/questValidation';
 
 // Use timestamp + random for unique IDs that persist across hot reloads
 const getNodeId = () => `node_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
@@ -41,6 +42,9 @@ interface GraphState {
   nodes: Node[];
   edges: Edge[];
 }
+
+// Track initialization to prevent duplicate notifications in StrictMode
+const examplesInitialized = { current: false };
 
 interface QuestCollectionItem {
   id: string;
@@ -59,6 +63,7 @@ const EditorContent = () => {
   const [quest, setQuest] = useState<QuestDefinition | null>(null);
   const [questCollection, setQuestCollection] = useState<QuestCollectionItem[]>([]);
   const [currentQuestId, setCurrentQuestId] = useState<string>('');
+  const [questLines, setQuestLines] = useState<Array<{id: string; title: string; questIds: string[]; sequential?: boolean}>>([]);
   const {
     state: graphState,
     setState: setGraphState,
@@ -71,10 +76,8 @@ const EditorContent = () => {
   
   const [selectedNode, setSelectedNode] = useState<Node | null>(null);
   const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
   const [metadataEditorOpened, setMetadataEditorOpened] = useState(false);
   const [propertiesModalOpened, setPropertiesModalOpened] = useState(false);
-  const [globalViewOpened, setGlobalViewOpened] = useState(false);
   const [initialState, setInitialState] = useState<string>('');
   const [justSwitchedQuest, setJustSwitchedQuest] = useState(false);
   
@@ -83,7 +86,10 @@ const EditorContent = () => {
 
   // Track unsaved changes by comparing current state to initial
   const currentState = JSON.stringify({ nodes, edges, metadata: quest?.metadata });
-  const hasUnsavedChanges = currentState !== initialState && !loading;
+  const hasUnsavedChanges = currentState !== initialState && !loading && !justSwitchedQuest;
+
+  // Validate quest
+  const validation = validateQuest(nodes, edges);
 
   useEffect(() => {
     if (questId && questId !== 'new') {
@@ -125,6 +131,12 @@ const EditorContent = () => {
   };
 
   const initializeNewQuest = async () => {
+    // Prevent duplicate initialization in React StrictMode
+    if (examplesInitialized.current) {
+      return;
+    }
+    examplesInitialized.current = true;
+
     // Load all example quests by default
     const exampleFiles = [
       { file: 'tutorial_first_steps.json', id: 'tutorial' },
@@ -188,6 +200,22 @@ const EditorContent = () => {
         color: 'green',
         autoClose: 5000,
       });
+
+      // Create sample quest lines
+      setQuestLines([
+        {
+          id: 'questline_tutorial',
+          title: 'Getting Started',
+          questIds: ['tutorial', 'daily'],
+          sequential: true,
+        },
+        {
+          id: 'questline_adventures',
+          title: 'Adventures',
+          questIds: ['dungeon', 'event'],
+          sequential: false,
+        },
+      ]);
     } else {
       // Fallback to empty quest if no examples loaded
       const initialNode: Node = {
@@ -390,115 +418,125 @@ const EditorContent = () => {
     });
   }, [hasUnsavedChanges, resetHistory]);
 
-  const handleExport = useCallback(() => {
-    const exportData = {
-      version: '1.0',
+
+
+
+
+  const handleImport = () => {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.json';
+    input.onchange = async (e) => {
+      const file = (e.target as HTMLInputElement).files?.[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const content = e.target?.result as string;
+          const data = JSON.parse(content);
+          
+          // Format detection and conversion
+          let importedNodes = [];
+          let importedEdges = [];
+          let importedMetadata = null;
+
+          if (data.nodes && data.edges) {
+            // Native HyQuest format
+            importedNodes = data.nodes;
+            importedEdges = data.edges;
+            importedMetadata = data.metadata;
+          } else if (data.questID !== undefined && data.tasks) {
+            // Likely Better Questing
+            const converted = convertBetterQuestingQuest(data);
+            importedNodes = converted.nodes;
+            importedEdges = converted.edges;
+            importedMetadata = converted.metadata;
+            notifications.show({ title: 'Converted', message: 'Detected BetterQuesting format', color: 'blue' });
+          } else if (data.Id !== undefined && data.Type !== undefined) {
+             // Likely CustomNPCs
+             const converted = convertCustomNPCsQuest(data);
+             importedNodes = converted.nodes;
+             importedEdges = converted.edges;
+             importedMetadata = converted.metadata;
+             notifications.show({ title: 'Converted', message: 'Detected CustomNPCs format', color: 'blue' });
+          } else if (data.quest?.nodes) {
+            // Wrapped HyQuest export
+            importedNodes = data.quest.nodes;
+            importedEdges = data.quest.edges;
+            importedMetadata = data.quest.metadata;
+          } else {
+            throw new Error('Unknown Quest Format');
+          }
+            
+          resetHistory({
+            nodes: importedNodes,
+            edges: importedEdges
+          });
+          
+          if (importedMetadata) {
+            setQuest(prev => prev ? { ...prev, metadata: importedMetadata } : null);
+          }
+
+          notifications.show({
+            title: 'Import Successful',
+            message: 'Quest data loaded.',
+            color: 'green',
+          });
+        } catch (error) {
+          notifications.show({
+            title: 'Import Failed',
+            message: 'Invalid JSON or unsupported format',
+            color: 'red',
+          });
+        }
+      };
+      reader.readAsText(file);
+    };
+    input.click();
+  };
+
+  const handleExport = () => {
+    // Validate quest before export
+    const validation = validateQuest(nodes, edges);
+    
+    if (!validation.isValid) {
+      notifications.show({
+        title: 'Export Error',
+        message: `Cannot export: ${validation.errors.join(', ')}`,
+        color: 'red',
+      });
+      return;
+    }
+    
+    if (validation.warnings.length > 0) {
+      const proceed = confirm(
+        `Quest has warnings:\n\n${validation.warnings.join('\n')}\n\nExport anyway?`
+      );
+      if (!proceed) return;
+    }
+    
+    const data = JSON.stringify({
       quest: {
-        metadata: quest?.metadata || {},
         nodes,
         edges,
-      },
-      exportedAt: new Date().toISOString(),
-    };
+        metadata: quest?.metadata
+      }
+    }, null, 2);
     
-    const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
+    const blob = new Blob([data], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `quest_${quest?.id || 'untitled'}_${Date.now()}.json`;
-    document.body.appendChild(a);
+    a.download = `${quest?.metadata?.title || 'quest'}.json`;
     a.click();
-    document.body.removeChild(a);
     URL.revokeObjectURL(url);
     
     notifications.show({
       title: 'Export Successful',
-      message: 'Quest exported to JSON file',
+      message: 'Quest exported successfully',
       color: 'green',
     });
-  }, [nodes, edges, quest]);
-
-  const handleImport = useCallback(() => {
-    const input = document.createElement('input');
-    input.type = 'file';
-    input.accept = 'application/json';
-    input.onchange = async (e: any) => {
-      const file = e.target?.files?.[0];
-      if (!file) return;
-      
-      try {
-        const text = await file.text();
-        const importData = JSON.parse(text);
-        
-        if (importData.quest) {
-          setGraphState({
-            nodes: importData.quest.nodes || [],
-            edges: importData.quest.edges || [],
-          });
-          
-          if (importData.quest.metadata && quest) {
-            setQuest({ ...quest, metadata: importData.quest.metadata });
-          }
-          
-          notifications.show({
-            title: 'Import Successful',
-            message: 'Quest loaded from file',
-            color: 'green',
-          });
-        } else {
-          throw new Error('Invalid quest file format');
-        }
-      } catch (error) {
-        notifications.show({
-          title: 'Import Failed',
-          message: 'Could not load quest file',
-          color: 'red',
-        });
-      }
-    };
-    input.click();
-  }, [quest, setGraphState]);
-
-  const handleSave = async () => {
-    if (!quest) return;
-
-    setSaving(true);
-    try {
-      const updatedQuest: QuestDefinition = {
-        ...quest,
-        nodes: nodes as any,
-        edges: edges as any,
-      };
-
-      if (questId === 'new') {
-        await apiClient.questsPost({
-          id: `quest_${Date.now()}`,
-          title: quest.metadata?.title || 'New Quest',
-          type: 'STATIC',
-        });
-      } else {
-        await apiClient.questsQuestIdPut(questId!, updatedQuest);
-      }
-
-      notifications.show({
-        title: 'Success',
-        message: 'Quest saved successfully',
-        color: 'green',
-      });
-
-      // Update initial state after successful save
-      setInitialState(
-        JSON.stringify({ nodes, edges, metadata: quest.metadata })
-      );
-    } catch (error) {
-      notifications.show({
-        title: 'Error',
-        message: 'Failed to save quest',
-        color: 'red',
-      });
-    } finally {
-      setSaving(false);
-    }
   };
 
   const handleTest = async () => {
@@ -590,7 +628,7 @@ const EditorContent = () => {
   // Track unsaved changes with navigation blocker
   useUnsavedChanges({
     when: hasUnsavedChanges,
-    onSave: handleSave,
+    onSave: handleExport,
   });
 
   if (loading) {
@@ -612,40 +650,58 @@ const EditorContent = () => {
         <Group h="100%" px="md" justify="space-between">
           <Group>
             <Title order={4} c="gold">HyQuestUI</Title>
+            {validation.warnings.length > 0 && (
+              <Tooltip label={validation.warnings.join('\n')} multiline w={300}>
+                <Badge
+                  color="yellow"
+                  variant="filled"
+                  leftSection={<IconAlertTriangle size={12} />}
+                  style={{ cursor: 'pointer' }}
+                >
+                  {validation.warnings.length} Warning{validation.warnings.length > 1 ? 's' : ''}
+                </Badge>
+              </Tooltip>
+            )}
           </Group>
           <Group>
-            <Tooltip label="Undo (Ctrl+Z)">
-              <ActionIcon
-                variant="subtle"
-                color="gray"
-                size="lg"
-                onClick={undo}
-                disabled={!canUndo}
-              >
-                <IconArrowBackUp size={18} />
-              </ActionIcon>
-            </Tooltip>
-            <Tooltip label="Redo (Ctrl+Y)">
-              <ActionIcon
-                variant="subtle"
-                color="gray"
-                size="lg"
-                onClick={redo}
-                disabled={!canRedo}
-              >
-                <IconArrowForwardUp size={18} />
-              </ActionIcon>
-            </Tooltip>
-            <Tooltip label="Quest Settings">
-              <ActionIcon
-                variant="subtle"
-                color="gold"
-                size="lg"
-                onClick={() => setMetadataEditorOpened(true)}
-              >
-                <IconSettings size={18} />
-              </ActionIcon>
-            </Tooltip>
+            <Button
+              leftSection={<IconArrowBackUp size={16} />}
+              variant="subtle"
+              color="gray"
+              size="compact-sm"
+              onClick={undo}
+              disabled={!canUndo}
+            >
+              Undo
+            </Button>
+            <Button
+              leftSection={<IconArrowForwardUp size={16} />}
+              variant="subtle"
+              color="gray"
+              size="compact-sm"
+              onClick={redo}
+              disabled={!canRedo}
+            >
+              Redo
+            </Button>
+            <Button
+              leftSection={<IconUpload size={16} />}
+              variant="subtle"
+              color="gray"
+              size="compact-sm"
+              onClick={handleImport}
+            >
+              Import
+            </Button>
+            <Button
+              leftSection={<IconSettings size={16} />}
+              variant="subtle"
+              color="gold"
+              size="compact-sm"
+              onClick={() => setMetadataEditorOpened(true)}
+            >
+              Settings
+            </Button>
             <Button
               leftSection={<IconPlayerPlay size={16} />}
               variant="light"
@@ -655,12 +711,11 @@ const EditorContent = () => {
               Test
             </Button>
             <Button
-              leftSection={<IconDeviceFloppy size={16} />}
+              leftSection={<IconDownload size={16} />}
               color="gold"
-              loading={saving}
-              onClick={handleSave}
+              onClick={handleExport}
             >
-              Save
+              Export
             </Button>
           </Group>
         </Group>
@@ -733,17 +788,11 @@ const EditorContent = () => {
           currentQuestId={currentQuestId}
           onQuestSwitch={handleQuestSwitch}
           onAddNode={handleAddNode}
-          onShowGlobalView={() => setGlobalViewOpened(true)}
+          questLines={questLines}
         />
       </AppShell.Aside>
 
-      <GlobalQuestView 
-        opened={globalViewOpened}
-        onClose={() => setGlobalViewOpened(false)}
-        quests={questCollection}
-        currentQuestId={currentQuestId}
-        onSelectQuest={handleQuestSwitch}
-      />
+
 
       <QuestMetadataEditor
         opened={metadataEditorOpened}

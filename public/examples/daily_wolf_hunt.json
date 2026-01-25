@@ -1,0 +1,173 @@
+{
+  "version": "1.0",
+  "quest": {
+    "metadata": {
+      "id": "daily_wolf_hunt",
+      "title": "Wolf Pack Hunting",
+      "description": "Daily quest: Thin out the wolf population threatening traders.",
+      "type": "STATIC",
+      "difficulty": "MEDIUM",
+      "estimatedDuration": 15,
+      "tags": ["daily", "combat", "repeatable"],
+      "repeatType": "daily",
+      "maxCompletionsPerDay": 1
+    },
+    "nodes": [
+      {
+        "id": "root",
+        "type": "questRoot",
+        "position": { "x": 80, "y": 200 },
+        "data": { "label": "Daily Quest Start", "config": {} }
+      },
+      {
+        "id": "check_cooldown",
+        "type": "check",
+        "position": { "x": 300, "y": 200 },
+        "data": {
+          "label": "Check Daily Cooldown",
+          "config": {
+            "condition": "quest.lastCompleted < today",
+            "failMessage": "Come back tomorrow!"
+          }
+        }
+      },
+      {
+        "id": "dialog_quest_giver",
+        "type": "dialog",
+        "position": { "x": 550, "y": 200 },
+        "data": {
+          "label": "Huntmaster Gareth",
+          "config": {
+            "speakerType": "NPC",
+            "speakerId": "huntmaster_gareth",
+            "text": "The wolves are getting bold. Can you handle them?",
+            "options": [
+              { "id": "opt_accept", "text": "I'll take care of them." },
+              { "id": "opt_decline", "text": "Not today." }
+            ]
+          }
+        }
+      },
+      {
+        "id": "stage_hunt",
+        "type": "stage",
+        "position": { "x": 800, "y": 200 },
+        "data": {
+          "label": "Hunt Wolves",
+          "config": {}
+        }
+      },
+      {
+        "id": "location_forest",
+        "type": "location",
+        "position": { "x": 1000, "y": 120 },
+        "data": {
+          "label": "Go to Dark Forest",
+          "config": {
+            "area": "dark_forest",
+            "radius": 100
+          }
+        }
+      },
+      {
+        "id": "combat_wolves",
+        "type": "combat",
+        "position": { "x": 1000, "y": 280 },
+        "data": {
+          "label": "Kill Wolves",
+          "config": {
+            "target": "grey_wolf",
+            "count": 8
+          }
+        }
+      },
+      {
+        "id": "condition_bonus",
+        "type": "condition",
+        "position": { "x": 1250, "y": 200 },
+        "data": {
+          "label": "Bonus Objective?",
+          "config": {
+            "condition": "killed_alpha_wolf == true"
+          }
+        }
+      },
+      {
+        "id": "reward_base",
+        "type": "reward",
+        "position": { "x": 1500, "y": 280 },
+        "data": {
+          "label": "Base Reward",
+          "config": {
+            "items": [{ "id": "gold_coin", "count": 25 }],
+            "experience": 150
+          }
+        }
+      },
+      {
+        "id": "reward_bonus",
+        "type": "reward",
+        "position": { "x": 1500, "y": 120 },
+        "data": {
+          "label": "Bonus Reward",
+          "config": {
+            "items": [
+              { "id": "gold_coin", "count": 50 },
+              { "id": "wolf_pelt_rare", "count": 1 }
+            ],
+            "experience": 300
+          }
+        }
+      },
+      {
+        "id": "success",
+        "type": "questSuccess",
+        "position": { "x": 1750, "y": 200 },
+        "data": {
+          "label": "Hunt Complete",
+          "config": {
+            "message": "The wolf population has been controlled. Come back tomorrow!"
+          }
+        }
+      },
+      {
+        "id": "failure",
+        "type": "questFailure",
+        "position": { "x": 800, "y": 350 },
+        "data": {
+          "label": "Quest Declined",
+          "config": {
+            "reason": "PLAYER_DECLINED",
+            "message": "You chose not to help with the wolves today."
+          }
+        }
+      },
+      {
+        "id": "comment_daily",
+        "type": "comment",
+        "position": { "x": 80, "y": 50 },
+        "data": {
+          "label": "Daily Quest Pattern",
+          "config": {
+            "text": "Daily quests check cooldown first.\nProvides consistent daily activity.\nBonus objectives increase engagement."
+          }
+        }
+      }
+    ],
+    "edges": [
+      { "id": "e1", "source": "root", "target": "check_cooldown" },
+      { "id": "e2", "source": "check_cooldown", "target": "dialog_quest_giver", "label": "Available" },
+      { "id": "e3", "source": "dialog_quest_giver", "sourceHandle": "opt_accept", "target": "stage_hunt", "label": "Accept" },
+      { "id": "e3b", "source": "dialog_quest_giver", "sourceHandle": "opt_decline", "target": "failure", "label": "Decline" },
+      { "id": "e4", "source": "stage_hunt", "target": "location_forest" },
+      { "id": "e5", "source": "stage_hunt", "target": "combat_wolves" },
+      { "id": "e6", "source": "location_forest", "target": "condition_bonus" },
+      { "id": "e7", "source": "combat_wolves", "target": "condition_bonus" },
+      { "id": "e8", "source": "condition_bonus", "target": "reward_bonus", "label": "Alpha Killed" },
+      { "id": "e9", "source": "condition_bonus", "target": "reward_base", "label": "Standard" },
+      { "id": "e10", "source": "reward_bonus", "target": "success" },
+      { "id": "e11", "source": "reward_base", "target": "success" }
+    ]
+  },
+  "exportedAt": "2026-01-25T00:00:00.000Z"
+}

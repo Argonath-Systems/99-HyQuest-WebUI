@@ -1,11 +1,21 @@
-import { Stack, Text, Paper, Group, ActionIcon, ScrollArea, Tree, type TreeNodeData, Divider, Tooltip, Button } from '@mantine/core';
-import { IconFolder, IconFile, IconChevronRight, IconPlus, IconEye, IconWorld } from '@tabler/icons-react';
+import { useState } from 'react';
+import { Stack, Text, Paper, Group, ActionIcon, ScrollArea, Tree, type TreeNodeData, Divider, Tooltip, Badge } from '@mantine/core';
+import { IconFolder, IconFile, IconChevronRight, IconEye, IconRoute } from '@tabler/icons-react';
 import type { Node, Edge } from '@xyflow/react';
+import { QuestLineModal } from './QuestLineModal';
 
 interface QuestItem {
   id: string;
   title: string;
   nodeCount: number;
+  metadata?: any;
+}
+
+interface QuestLine {
+  id: string;
+  title: string;
+  questIds: string[];
+  sequential?: boolean;
 }
 
 interface QuestHierarchyPanelProps {
@@ -15,8 +25,7 @@ interface QuestHierarchyPanelProps {
   questCollection?: QuestItem[];
   currentQuestId?: string;
   onQuestSwitch?: (questId: string) => void;
-  onAddNode?: () => void;
-  onShowGlobalView?: () => void;
+  questLines?: QuestLine[];
 }
 
 export const QuestHierarchyPanel = ({ 
@@ -26,9 +35,16 @@ export const QuestHierarchyPanel = ({
   questCollection = [],
   currentQuestId,
   onQuestSwitch,
-  onAddNode,
-  onShowGlobalView
+  questLines = []
 }: QuestHierarchyPanelProps) => {
+  const [selectedQuestLine, setSelectedQuestLine] = useState<QuestLine | null>(null);
+  const [questLineModalOpened, setQuestLineModalOpened] = useState(false);
+  
+  const handleQuestLineClick = (questLine: QuestLine) => {
+    setSelectedQuestLine(questLine);
+    setQuestLineModalOpened(true);
+  };
+
   // Build tree structure from nodes and edges
   const buildTree = (): TreeNodeData[] => {
     if (nodes.length === 0) {
@@ -83,20 +99,7 @@ export const QuestHierarchyPanel = ({
 
   return (
     <Stack gap="md" p="md" style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
-      <Group justify="space-between">
-        <Text fw={600} size="sm">Quest Hierarchy</Text>
-        <Tooltip label="Add Node">
-          <ActionIcon 
-            size="sm" 
-            variant="subtle" 
-            color="gold"
-            onClick={onAddNode}
-            disabled={!onAddNode}
-          >
-            <IconPlus size={16} />
-          </ActionIcon>
-        </Tooltip>
-      </Group>
+      <Text fw={600} size="sm">Quest Hierarchy</Text>
 
       <ScrollArea style={{ flex: 1 }}>
         <Paper p="sm" withBorder>
@@ -133,18 +136,6 @@ export const QuestHierarchyPanel = ({
             <Stack gap="xs">
               <Group justify="space-between">
                 <Text size="xs" fw={600} c="dimmed">Quest Collection ({questCollection.length})</Text>
-                {onShowGlobalView && (
-                  <Tooltip label="Global View">
-                    <ActionIcon 
-                      size="sm" 
-                      variant="subtle" 
-                      color="blue"
-                      onClick={onShowGlobalView}
-                    >
-                      <IconWorld size={14} />
-                    </ActionIcon>
-                  </Tooltip>
-                )}
               </Group>
               {questCollection.map((quest) => (
                 <Paper 
@@ -187,7 +178,65 @@ export const QuestHierarchyPanel = ({
             </Stack>
           </>
         )}
+
+        {/* Quest Lines */}
+        {questLines.length > 0 && (
+          <>
+            <Divider my="md" />
+            <Stack gap="xs">
+              <Group justify="space-between">
+                <Text size="xs" fw={600} c="dimmed">Quest Lines ({questLines.length})</Text>
+              </Group>
+              {questLines.map((questLine) => (
+                <Paper 
+                  key={questLine.id} 
+                  p="xs" 
+                  withBorder 
+                  style={{ 
+                    cursor: 'pointer',
+                    borderColor: '#7950f2',
+                    backgroundColor: 'rgba(121, 80, 242, 0.05)',
+                  }}
+                  onClick={() => handleQuestLineClick(questLine)}
+                >
+                  <Group justify="space-between" mb={4}>
+                    <Group gap="xs">
+                      <IconRoute size={14} color="#7950f2" />
+                      <Text size="sm" fw={500} c="#7950f2">
+                        {questLine.title}
+                      </Text>
+                    </Group>
+                    {questLine.sequential && (
+                      <Badge size="xs" color="violet" variant="light">
+                        Sequential
+                      </Badge>
+                    )}
+                  </Group>
+                  <Stack gap={2} ml={20}>
+                    {questLine.questIds.map((questId, index) => {
+                      const quest = questCollection.find(q => q.id === questId);
+                      return quest ? (
+                        <Group key={questId} gap={4}>
+                          <Text size="xs" c="dimmed">{index + 1}.</Text>
+                          <Text size="xs" lineClamp={1}>{quest.title}</Text>
+                        </Group>
+                      ) : null;
+                    })}
+                  </Stack>
+                </Paper>
+              ))}
+            </Stack>
+          </>
+        )}
       </ScrollArea>
+
+      <QuestLineModal
+        questLine={selectedQuestLine}
+        questCollection={questCollection}
+        opened={questLineModalOpened}
+        onClose={() => setQuestLineModalOpened(false)}
+        onQuestSwitch={onQuestSwitch}
+      />
     </Stack>
   );
 };

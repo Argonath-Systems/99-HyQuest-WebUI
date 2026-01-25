@@ -1,0 +1,245 @@
+{
+  "version": "1.0",
+  "quest": {
+    "metadata": {
+      "id": "event_merchant_rescue",
+      "title": "Merchant Under Siege",
+      "description": "A traveling merchant is being attacked by bandits! Respond quickly!",
+      "type": "GENERATED",
+      "difficulty": "MEDIUM",
+      "estimatedDuration": 10,
+      "tags": ["event", "dynamic", "timed", "rescue"],
+      "eventType": "zone_random",
+      "spawnConditions": {
+        "zones": ["plains", "forest_road", "merchant_route"],
+        "timeWindow": "daytime",
+        "minPlayers": 1,
+        "cooldown": 7200
+      }
+    },
+    "nodes": [
+      {
+        "id": "root",
+        "type": "questRoot",
+        "position": { "x": 80, "y": 250 },
+        "data": { "label": "Event Trigger", "config": {} }
+      },
+      {
+        "id": "trigger_spawn",
+        "type": "trigger",
+        "position": { "x": 280, "y": 250 },
+        "data": {
+          "label": "Spawn Event",
+          "config": {
+            "event": "spawn_merchant_caravan",
+            "area": "random_road_location",
+            "notification": "SERVER_WIDE"
+          }
+        }
+      },
+      {
+        "id": "timer_respond",
+        "type": "timer",
+        "position": { "x": 480, "y": 150 },
+        "data": {
+          "label": "Response Timer",
+          "config": {
+            "duration": 300,
+            "warning": "Merchant will die in 5 minutes!",
+            "onExpire": "EVENT_FAIL"
+          }
+        }
+      },
+      {
+        "id": "location_event",
+        "type": "location",
+        "position": { "x": 480, "y": 350 },
+        "data": {
+          "label": "Reach Event Location",
+          "config": {
+            "dynamicArea": "event_spawn_point",
+            "radius": 50,
+            "showMarker": true
+          }
+        }
+      },
+      {
+        "id": "dialog_merchant",
+        "type": "dialog",
+        "position": { "x": 680, "y": 250 },
+        "data": {
+          "label": "Merchant Plea",
+          "config": {
+            "npc": "merchant_traveling",
+            "text": "Please, help! They're taking everything!",
+            "soundId": "help_scared_01",
+            "isAutomatic": true
+          }
+        }
+      },
+      {
+        "id": "stage_combat",
+        "type": "stage",
+        "position": { "x": 880, "y": 250 },
+        "data": {
+          "label": "Fight Bandits",
+          "config": {}
+        }
+      },
+      {
+        "id": "combat_bandits",
+        "type": "combat",
+        "position": { "x": 1080, "y": 200 },
+        "data": {
+          "label": "Defeat Bandits",
+          "config": {
+            "target": "bandit_raider",
+            "count": 6
+          }
+        }
+      },
+      {
+        "id": "combat_leader",
+        "type": "combat",
+        "position": { "x": 1080, "y": 300 },
+        "data": {
+          "label": "Defeat Bandit Leader",
+          "config": {
+            "target": "bandit_chief",
+            "count": 1,
+            "isElite": true
+          }
+        }
+      },
+      {
+        "id": "check_merchant_alive",
+        "type": "check",
+        "position": { "x": 1280, "y": 250 },
+        "data": {
+          "label": "Merchant Survived?",
+          "config": {
+            "condition": "merchant_hp > 0"
+          }
+        }
+      },
+      {
+        "id": "dialog_thanks",
+        "type": "dialog",
+        "position": { "x": 1480, "y": 180 },
+        "data": {
+          "label": "Merchant Thanks",
+          "config": {
+            "npc": "merchant_traveling",
+            "text": "You saved my life! Please, take this as thanks!",
+            "soundId": "thank_you_01"
+          }
+        }
+      },
+      {
+        "id": "reward_full",
+        "type": "reward",
+        "position": { "x": 1680, "y": 180 },
+        "data": {
+          "label": "Full Reward",
+          "config": {
+            "items": [
+              { "id": "merchant_discount_token", "count": 1 },
+              { "id": "rare_trade_goods", "count": 3 }
+            ],
+            "experience": 400,
+            "reputation": { "merchants_guild": 50 }
+          }
+        }
+      },
+      {
+        "id": "dialog_partial",
+        "type": "dialog",
+        "position": { "x": 1480, "y": 320 },
+        "data": {
+          "label": "Merchant Injured",
+          "config": {
+            "npc": "merchant_traveling",
+            "text": "I...I'll recover. Thank you for trying...",
+            "soundId": "injured_thanks"
+          }
+        }
+      },
+      {
+        "id": "reward_partial",
+        "type": "reward",
+        "position": { "x": 1680, "y": 320 },
+        "data": {
+          "label": "Partial Reward",
+          "config": {
+            "items": [{ "id": "gold_coin", "count": 30 }],
+            "experience": 200
+          }
+        }
+      },
+      {
+        "id": "success_full",
+        "type": "questSuccess",
+        "position": { "x": 1880, "y": 180 },
+        "data": {
+          "label": "Merchant Saved!",
+          "config": {
+            "message": "You saved the merchant and earned the guild's gratitude!"
+          }
+        }
+      },
+      {
+        "id": "success_partial",
+        "type": "questSuccess",
+        "position": { "x": 1880, "y": 320 },
+        "data": {
+          "label": "Bandits Defeated",
+          "config": {
+            "message": "The bandits were defeated, but the merchant was injured."
+          }
+        }
+      },
+      {
+        "id": "failure",
+        "type": "questFailure",
+        "position": { "x": 680, "y": 50 },
+        "data": {
+          "label": "Too Late",
+          "config": {
+            "reason": "TIME_EXPIRED",
+            "message": "You didn't arrive in time."
+          }
+        }
+      },
+      {
+        "id": "comment_event",
+        "type": "comment",
+        "position": { "x": 80, "y": 80 },
+        "data": {
+          "label": "Zone Event Design",
+          "config": {
+            "text": "Dynamic zone events:\n- Random spawn location\n- Time pressure creates urgency\n- Server notification brings players\n- Variable rewards based on performance\n- Adds emergent gameplay to open world"
+          }
+        }
+      }
+    ],
+    "edges": [
+      { "id": "e1", "source": "root", "target": "trigger_spawn" },
+      { "id": "e2", "source": "trigger_spawn", "target": "timer_respond" },
+      { "id": "e3", "source": "trigger_spawn", "target": "location_event" },
+      { "id": "e3b", "source": "timer_respond", "target": "failure", "label": "Time Expired" },
+      { "id": "e4", "source": "location_event", "target": "dialog_merchant" },
+      { "id": "e5", "source": "dialog_merchant", "target": "stage_combat" },
+      { "id": "e6", "source": "stage_combat", "target": "combat_bandits" },
+      { "id": "e7", "source": "stage_combat", "target": "combat_leader" },
+      { "id": "e8", "source": "combat_bandits", "target": "check_merchant_alive" },
+      { "id": "e9", "source": "combat_leader", "target": "check_merchant_alive" },
+      { "id": "e10", "source": "check_merchant_alive", "target": "dialog_thanks", "label": "Alive" },
+      { "id": "e11", "source": "check_merchant_alive", "target": "dialog_partial", "label": "Injured/Dead" },
+      { "id": "e12", "source": "dialog_thanks", "target": "reward_full" },
+      { "id": "e13", "source": "dialog_partial", "target": "reward_partial" },
+      { "id": "e14", "source": "reward_full", "target": "success_full" },
+      { "id": "e15", "source": "reward_partial", "target": "success_partial" }
+    ]
+  },
+  "exportedAt": "2026-01-25T00:00:00.000Z"
+}

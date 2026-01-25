@@ -1,0 +1,208 @@
+{
+  "quest": {
+    "id": "escort_merchant",
+    "metadata": {
+      "title": "Escort the Merchant",
+      "description": "Protect a traveling merchant from Hobbiton to Bree through dangerous territories infested with bandits.",
+      "level": 20,
+      "category": "Escort",
+      "tags": ["combat", "escort", "protection"],
+      "estimatedDuration": 1200
+    },
+    "nodes": [
+      {
+        "id": "root",
+        "type": "questRoot",
+        "position": { "x": 250, "y": 50 },
+        "data": {
+          "label": "Escort the Merchant",
+          "config": {
+            "frequency": "REPEATABLE",
+            "cooldown": 172800
+          }
+        }
+      },
+      {
+        "id": "stage_1",
+        "type": "stage",
+        "position": { "x": 250, "y": 150 },
+        "data": { "label": "Meet the Merchant", "description": "Speak with merchant Tobias in Hobbiton" }
+      },
+      {
+        "id": "dialog_intro",
+        "type": "dialog",
+        "position": { "x": 250, "y": 250 },
+        "data": {
+          "label": "Tobias: Seeking Protection",
+          "config": {
+            "speakerType": "NPC",
+            "speakerId": "npc_merchant_tobias",
+            "text": "Greetings, traveler! I need a strong warrior to escort me to Bree. The roads are dangerous these days. Will you help?",
+            "options": [
+              { "text": "I'll protect you on the journey.", "nextNode": "stage_2" },
+              { "text": "How much will you pay?", "nextNode": "dialog_payment" },
+              { "text": "Sorry, I'm too busy.", "nextNode": "failure" }
+            ]
+          }
+        }
+      },
+      {
+        "id": "dialog_payment",
+        "type": "dialog",
+        "position": { "x": 450, "y": 250 },
+        "data": {
+          "label": "Tobias: Payment Discussion",
+          "config": {
+            "speakerType": "NPC",
+            "speakerId": "npc_merchant_tobias",
+            "text": "I can offer 300 gold coins and a rare item from my stock. Is that acceptable?",
+            "options": [
+              { "text": "That's fair. I accept.", "nextNode": "stage_2" },
+              { "text": "Not interested.", "nextNode": "failure" }
+            ]
+          }
+        }
+      },
+      {
+        "id": "stage_2",
+        "type": "stage",
+        "position": { "x": 250, "y": 400 },
+        "data": { "label": "Journey to Bree", "description": "Travel with Tobias to Bree" }
+      },
+      {
+        "id": "location_1",
+        "type": "location",
+        "position": { "x": 100, "y": 500 },
+        "data": {
+          "label": "Cross Brandywine Bridge",
+          "config": {
+            "location": "brandywine_bridge",
+            "radius": 10
+          }
+        }
+      },
+      {
+        "id": "combat_1",
+        "type": "combat",
+        "position": { "x": 100, "y": 600 },
+        "data": {
+          "label": "Fight Bandits",
+          "config": {
+            "enemyType": "bandit",
+            "count": 5,
+            "mustSurvive": ["npc_merchant_tobias"]
+          }
+        }
+      },
+      {
+        "id": "location_2",
+        "type": "location",
+        "position": { "x": 400, "y": 500 },
+        "data": {
+          "label": "Pass Through Chetwood",
+          "config": {
+            "location": "chetwood_forest",
+            "radius": 15
+          }
+        }
+      },
+      {
+        "id": "combat_2",
+        "type": "combat",
+        "position": { "x": 400, "y": 600 },
+        "data": {
+          "label": "Defeat Wolf Pack",
+          "config": {
+            "enemyType": "dire_wolf",
+            "count": 3,
+            "mustSurvive": ["npc_merchant_tobias"]
+          }
+        }
+      },
+      {
+        "id": "location_final",
+        "type": "location",
+        "position": { "x": 250, "y": 700 },
+        "data": {
+          "label": "Arrive at Bree",
+          "config": {
+            "location": "bree_town_center",
+            "radius": 5
+          }
+        }
+      },
+      {
+        "id": "condition_merchant_alive",
+        "type": "condition",
+        "position": { "x": 250, "y": 800 },
+        "data": {
+          "label": "Check Merchant Safety",
+          "config": {
+            "conditionType": "ENTITY_ALIVE",
+            "entityId": "npc_merchant_tobias"
+          }
+        }
+      },
+      {
+        "id": "reward_perfect",
+        "type": "reward",
+        "position": { "x": 100, "y": 900 },
+        "data": {
+          "label": "Perfect Escort Bonus",
+          "config": {
+            "items": [
+              { "id": "gold_coins", "amount": 350 },
+              { "id": "enchanted_sword", "amount": 1 }
+            ],
+            "experience": 1000,
+            "currencyRewards": [
+              { "currency": "reputation_hobbit", "amount": 150 }
+            ]
+          }
+        }
+      },
+      {
+        "id": "success",
+        "type": "questSuccess",
+        "position": { "x": 100, "y": 1000 },
+        "data": {
+          "label": "Quest Complete",
+          "config": {
+            "message": "Tobias thanks you for the safe journey. Your reputation in the Shire has grown!"
+          }
+        }
+      },
+      {
+        "id": "failure",
+        "type": "questFailure",
+        "position": { "x": 550, "y": 800 },
+        "data": {
+          "label": "Quest Failed",
+          "config": {
+            "reason": "MERCHANT_DIED",
+            "message": "The merchant perished during the journey. The escort mission has failed."
+          }
+        }
+      }
+    ],
+    "edges": [
+      { "id": "e1", "source": "root", "target": "stage_1", "sourceHandle": null, "targetHandle": null },
+      { "id": "e2", "source": "stage_1", "target": "dialog_intro", "sourceHandle": null, "targetHandle": null },
+      { "id": "e3", "source": "dialog_intro", "target": "stage_2", "sourceHandle": "opt0", "targetHandle": null },
+      { "id": "e4", "source": "dialog_intro", "target": "dialog_payment", "sourceHandle": "opt1", "targetHandle": null },
+      { "id": "e5", "source": "dialog_intro", "target": "failure", "sourceHandle": "opt2", "targetHandle": null },
+      { "id": "e6", "source": "dialog_payment", "target": "stage_2", "sourceHandle": "opt0", "targetHandle": null },
+      { "id": "e7", "source": "dialog_payment", "target": "failure", "sourceHandle": "opt1", "targetHandle": null },
+      { "id": "e8", "source": "stage_2", "target": "location_1", "sourceHandle": null, "targetHandle": null },
+      { "id": "e9", "source": "location_1", "target": "combat_1", "sourceHandle": null, "targetHandle": null },
+      { "id": "e10", "source": "stage_2", "target": "location_2", "sourceHandle": null, "targetHandle": null },
+      { "id": "e11", "source": "location_2", "target": "combat_2", "sourceHandle": null, "targetHandle": null },
+      { "id": "e12", "source": "combat_1", "target": "location_final", "sourceHandle": null, "targetHandle": null },
+      { "id": "e13", "source": "combat_2", "target": "location_final", "sourceHandle": null, "targetHandle": null },
+      { "id": "e14", "source": "location_final", "target": "condition_merchant_alive", "sourceHandle": null, "targetHandle": null },
+      { "id": "e15", "source": "condition_merchant_alive", "target": "reward_perfect", "sourceHandle": "true", "targetHandle": null },
+      { "id": "e16", "source": "condition_merchant_alive", "target": "failure", "sourceHandle": "false", "targetHandle": null },
+      { "id": "e17", "source": "reward_perfect", "target": "success", "sourceHandle": null, "targetHandle": null }
+    ]
+  }
+}

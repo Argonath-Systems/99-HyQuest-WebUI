@@ -56,28 +56,38 @@ export const DialogNode = memo(({ data, selected }: DialogNodeProps) => {
         )}
         
         {hasOptions && (
-          <Stack gap={4}>
+          <Stack gap={8} mt="xs">
             {options.map((option) => (
-              <Group key={option.id} gap={4} justify="space-between">
-                <Text size="xs" c="dimmed" lineClamp={1}>
+              <Paper 
+                key={option.id} 
+                p={6}
+                withBorder
+                style={{
+                  borderColor: '#f06595',
+                  backgroundColor: 'rgba(240, 101, 149, 0.1)',
+                  position: 'relative',
+                }}
+              >
+                <Text size="xs" c="#f06595" lineClamp={1} pr={20}>
                   {option.text}
                 </Text>
                 <Handle
                   type="source"
                   position={Position.Right}
-                  id={`option-${option.id}`}
+                  id={option.id}
                   style={{
                     background: '#f06595',
-                    width: 8,
-                    height: 8,
-                    position: 'relative',
-                    right: -16,
-                    top: 0,
-                    transform: 'none',
+                    width: 10,
+                    height: 10,
+                    position: 'absolute',
+                    right: -5,
+                    top: '50%',
+                    transform: 'translateY(-50%)',
+                    border: '2px solid #2e1a25',
                   }}
                   title={`Choice: ${option.text}`}
                 />
-              </Group>
+              </Paper>
             ))}
           </Stack>
         )}

@@ -179,6 +179,15 @@ export const apiClient = {
     return api.questsQuestIdVersionsGet(questId);
   },
 
+  // Resource endpoints
+  async getResources(type: 'items' | 'mobs' | 'objects' | 'blocks') {
+    if (isPublicMode()) {
+      return mockApiClient.getResources(type);
+    }
+    // Return empty list or implement real endpoint call if available
+    return { data: [] };
+  },
+
   // Debug/Simulation endpoints
   async debugSimulatePost(questId: string, playerId: string) {
     if (isPublicMode()) {

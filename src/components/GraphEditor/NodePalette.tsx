@@ -4,7 +4,7 @@ import {
   IconChevronDown, IconChevronRight,
   IconRocket, IconCircleDot, IconTarget, IconGift, 
   IconGitBranch, IconBolt, IconMessages, IconNote, IconCheck,
-  IconMapPin, IconClock, IconUsers, IconSword
+  IconMapPin, IconClock, IconUsers, IconSword, IconCircleCheck, IconCircleX, IconStar
 } from '@tabler/icons-react';
 
 interface NodePaletteItem {
@@ -32,6 +32,22 @@ const paletteItems: NodePaletteItem[] = [
     description: 'Quest phase or chapter',
     icon: <IconCircleDot size={20} />,
     color: '#339af0',
+    category: '⭐ Core',
+  },
+  {
+    type: 'questSuccess',
+    label: 'Quest Success',
+    description: 'Quest completion endpoint',
+    icon: <IconCircleCheck size={20} />,
+    color: '#51cf66',
+    category: '⭐ Core',
+  },
+  {
+    type: 'questFailure',
+    label: 'Quest Failure',
+    description: 'Quest failure endpoint',
+    icon: <IconCircleX size={20} />,
+    color: '#fa5252',
     category: '⭐ Core',
   },
   
@@ -122,6 +138,14 @@ const paletteItems: NodePaletteItem[] = [
     description: 'Group quest requirements',
     icon: <IconUsers size={20} />,
     color: '#7950f2',
+    category: '👥 Social',
+  },
+  {
+    type: 'reputation',
+    label: 'Reputation',
+    description: 'Gain/lose faction reputation',
+    icon: <IconStar size={20} />,
+    color: '#845ef7',
     category: '👥 Social',
   },
   

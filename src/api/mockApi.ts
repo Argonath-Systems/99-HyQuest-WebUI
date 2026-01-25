@@ -273,6 +273,55 @@ export const mockApiClient = {
     };
   },
 
+  // Resources (Items, Mobs, Objects, Blocks)
+  async getResources(type: 'items' | 'mobs' | 'objects' | 'blocks') {
+    await new Promise(resolve => setTimeout(resolve, 200));
+    
+    let resources = [];
+    switch (type) {
+      case 'items':
+        resources = [
+          { id: 'stone', name: 'Stone' },
+          { id: 'wood', name: 'Wood' },
+          { id: 'iron_ore', name: 'Iron Ore' },
+          { id: 'gold_coin', name: 'Gold Coin' },
+          { id: 'sword_iron', name: 'Iron Sword' },
+          { id: 'potion_health', name: 'Health Potion' }
+        ];
+        break;
+      case 'mobs':
+        resources = [
+          { id: 'skeleton', name: 'Skeleton' },
+          { id: 'zombie', name: 'Zombie' },
+          { id: 'wolf', name: 'Wolf' },
+          { id: 'bear', name: 'Bear' },
+          { id: 'goblin', name: 'Goblin' },
+          { id: 'fen_stalker', name: 'Fen Stalker' }
+        ];
+        break;
+      case 'objects':
+        resources = [
+          { id: 'chest', name: 'Chest' },
+          { id: 'door', name: 'Door' },
+          { id: 'lever', name: 'Lever' },
+          { id: 'campfire', name: 'Campfire' },
+          { id: 'sign', name: 'Sign' }
+        ];
+        break;
+      case 'blocks':
+        resources = [
+          { id: 'grass', name: 'Grass Block' },
+          { id: 'dirt', name: 'Dirt' },
+          { id: 'stone_brick', name: 'Stone Brick' },
+          { id: 'sand', name: 'Sand' },
+          { id: 'log_oak', name: 'Oak Log' }
+        ];
+        break;
+    }
+    
+    return { data: resources };
+  },
+
   // Versions
   async getVersions(questId: string) {
     await new Promise(resolve => setTimeout(resolve, 300));

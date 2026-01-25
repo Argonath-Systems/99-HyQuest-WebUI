@@ -6,6 +6,9 @@ import { ConditionNode } from './ConditionNode';
 import { TriggerNode } from './TriggerNode';
 import { DialogNode } from './DialogNode';
 import { CommentNode } from './CommentNode';
+import { QuestSuccessNode } from './QuestSuccessNode';
+import { QuestFailureNode } from './QuestFailureNode';
+import { ReputationNode } from './ReputationNode';
 
 // Re-export for consumers
 export {
@@ -17,6 +20,9 @@ export {
   TriggerNode,
   DialogNode,
   CommentNode,
+  QuestSuccessNode,
+  QuestFailureNode,
+  ReputationNode,
 };
 
 // Node type mapping for React Flow
@@ -29,4 +35,7 @@ export const nodeTypes = {
   trigger: TriggerNode,
   dialog: DialogNode,
   comment: CommentNode,
+  questSuccess: QuestSuccessNode,
+  questFailure: QuestFailureNode,
+  reputation: ReputationNode,
 };
