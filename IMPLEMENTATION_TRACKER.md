@@ -103,6 +103,509 @@
 
 ### Level 3: Component Diagram (Backend)
 
+```
+┌──────────────────────────────────────────────────────────────┐
+│              HyQuestUI Plugin (Hytale Server)                │
+│                                                               │
+│  ┌────────────── Servlets (HTTP Endpoints) ────────────────┐│
+│  │                                                           ││
+│  │  AuthServlet         QuestServlet        TemplateServlet ││
+│  │  /auth/login         /quests             /templates      ││
+│  │  /auth/refresh       /quests/{id}        /templates/{id} ││
+│  │  /auth/logout        /quests/batch       /debug/simulate ││
+│  │                      /quests/{id}/versions                ││
+│  │                                                           ││
+│  └───────────────────────────┬───────────────────────────────┘│
+│                              │                                │
+│  ┌────────────── Services (Business Logic) ─────────────────┐│
+│  │                          │                                ││
+│  │  ┌──────────────────────▼──────────────────────┐         ││
+│  │  │          QuestService                        │         ││
+│  │  │  - createQuest()                             │         ││
+│  │  │  - updateQuest()                             │         ││
+│  │  │  - listQuests(filters, pagination)           │         ││
+│  │  │  - validateQuest()                           │         ││
+│  │  │  - publishQuest()                            │         ││
+│  │  └──────────┬────────────────┬──────────────────┘         ││
+│  │             │                │                             ││
+│  │  ┌──────────▼──────┐  ┌─────▼──────────┐                 ││
+│  │  │ VersionService  │  │ TemplateService │                 ││
+│  │  │ - saveVersion() │  │ - loadTemplate()│                 ││
+│  │  │ - getHistory()  │  │ - instantiate() │                 ││
+│  │  │ - diff()        │  │ - saveTemplate()│                 ││
+│  │  └─────────────────┘  └────────────────┘                 ││
+│  │                                                           ││
+│  └───────────────────────────┬───────────────────────────────┘│
+│                              │                                │
+│  ┌────────────── Repositories (Data Access) ────────────────┐│
+│  │                          │                                ││
+│  │  ┌──────────────────────▼──────────────────────┐         ││
+│  │  │ QuestRepository (JSON File Storage)         │         ││
+│  │  │  - save(quest)                               │         ││
+│  │  │  - load(questId)                             │         ││
+│  │  │  - delete(questId)                           │         ││
+│  │  │  - search(query, filters)                    │         ││
+│  │  └──────────────────────────────────────────────┘         ││
+│  │                                                           ││
+│  └───────────────────────────────────────────────────────────┘│
+│                                                               │
+│  ┌────────────── Integration Layer ─────────────────────────┐│
+│  │                                                           ││
+│  │  QuestFrameworkAdapter                                   ││
+│  │  - convertToFrameworkFormat()                            ││
+│  │  - hotReloadQuest()                                      ││
+│  │  - validateAgainstSchema()                               ││
+│  │                                                           ││
+│  │  RegistryAccessor                                        ││
+│  │  - getItems()                                            ││
+│  │  - getEntities()                                         ││
+│  │  - getAssetIcon(namespace, name)                         ││
+│  │                                                           ││
+│  └───────────────────────────────────────────────────────────┘│
+└──────────────────────────────────────────────────────────────┘
+```
+
+---
+
+## Code Integration Guide
+
+### 1. Plugin Bootstrap (Java)
+
+**File**: `projects/plugins/questui-plugin/src/main/java/com/argonathsystems/questui/QuestUIPlugin.java`
+
+```java
+package com.argonathsystems.questui;
+
+import com.hypixel.hytale.plugin.JavaPlugin;
+import com.hypixel.hytale.plugin.JavaPluginInit;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+public class QuestUIPlugin implements JavaPlugin {
+    private static final Logger LOGGER = LoggerFactory.getLogger(QuestUIPlugin.class);
+    
+    private QuestService questService;
+    private VersionService versionService;
+    private TemplateService templateService;
+    
+    @Override
+    public void onEnable() {
+        LOGGER.info("Enabling HyQuestUI Plugin...");
+        
+        // Initialize services
+        QuestRepository questRepository = new QuestFileRepository(getDataFolder());
+        this.questService = new QuestService(questRepository);
+        this.versionService = new VersionService(getDataFolder());
+        this.templateService = new TemplateService(getDataFolder());
+        
+        // Register servlets
+        registerServlets();
+        
+        LOGGER.info("HyQuestUI Plugin enabled successfully!");
+    }
+    
+    private void registerServlets() {
+        // Authentication
+        registerServlet("/api/v1/auth/login", new AuthServlet());
+        registerServlet("/api/v1/auth/refresh", new AuthRefreshServlet());
+        
+        // Quests
+        registerServlet("/api/v1/quests", new QuestListServlet(questService));
+        registerServlet("/api/v1/quests/*", new QuestCRUDServlet(questService));
+        registerServlet("/api/v1/quests/*/versions", new QuestVersionServlet(versionService));
+        registerServlet("/api/v1/quests/*/publish", new QuestPublishServlet(questService));
+        
+        // Templates
+        registerServlet("/api/v1/templates", new TemplateServlet(templateService));
+        
+        // Registry & Assets
+        registerServlet("/api/v1/registry/items", new ItemRegistryServlet());
+        registerServlet("/api/v1/registry/entities", new EntityRegistryServlet());
+        registerServlet("/api/v1/assets/*", new AssetServlet());
+        
+        // Configuration & Status
+        registerServlet("/api/v1/configuration", new ConfigurationServlet());
+        registerServlet("/api/v1/status", new StatusServlet());
+        
+        // Debug
+        registerServlet("/api/v1/debug/assign", new DebugAssignServlet());
+        registerServlet("/api/v1/debug/simulate", new DebugSimulateServlet());
+    }
+    
+    private void registerServlet(String path, HttpServlet servlet) {
+        // Nitrado web servlet registration
+        getServer().getWebServer().registerServlet(path, servlet);
+        LOGGER.debug("Registered servlet: {}", path);
+    }
+}
+```
+
+### 2. Authentication Servlet
+
+**File**: `projects/plugins/questui-plugin/src/main/java/com/argonathsystems/questui/servlets/AuthServlet.java`
+
+```java
+package com.argonathsystems.questui.servlets;
+
+import com.auth0.jwt.JWT;
+import com.auth0.jwt.algorithms.Algorithm;
+import com.google.gson.Gson;
+import javax.servlet.http.HttpServlet;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.time.Instant;
+import java.util.Date;
+
+public class AuthServlet extends HttpServlet {
+    private static final String SECRET = "your-secret-key"; // Load from config
+    private static final long TOKEN_VALIDITY = 24 * 60 * 60 * 1000; // 24 hours
+    
+    private final Gson gson = new Gson();
+    
+    @Override
+    protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        resp.setContentType("application/json");
+        resp.setHeader("Access-Control-Allow-Origin", "*");
+        
+        // Parse request
+        LoginRequest loginReq = gson.fromJson(req.getReader(), LoginRequest.class);
+        
+        // Validate credentials (check against Hytale player permissions)
+        if (validateCredentials(loginReq.username, loginReq.apiKey)) {
+            // Generate JWT token
+            String token = generateToken(loginReq.username);
+            
+            LoginResponse response = new LoginResponse();
+            response.token = token;
+            response.expiresAt = Instant.now().plusMillis(TOKEN_VALIDITY).toString();
+            response.user = new User(loginReq.username, "admin", new String[]{"read", "write", "publish", "delete"});
+            
+            resp.setStatus(200);
+            resp.getWriter().write(gson.toJson(response));
+        } else {
+            resp.setStatus(401);
+            resp.getWriter().write("{\"code\":\"UNAUTHORIZED\",\"message\":\"Invalid credentials\"}");
+        }
+    }
+    
+    private boolean validateCredentials(String username, String apiKey) {
+        // Validate against Hytale server permissions
+        // Check if player has "questui.admin" permission
+        return getServer().getPlayerManager()
+            .getPlayer(username)
+            .map(player -> player.hasPermission("questui.admin"))
+            .orElse(false);
+    }
+    
+    private String generateToken(String username) {
+        Algorithm algorithm = Algorithm.HMAC256(SECRET);
+        return JWT.create()
+            .withSubject(username)
+            .withIssuedAt(new Date())
+            .withExpiresAt(new Date(System.currentTimeMillis() + TOKEN_VALIDITY))
+            .sign(algorithm);
+    }
+    
+    // DTOs
+    static class LoginRequest {
+        String username;
+        String apiKey;
+    }
+    
+    static class LoginResponse {
+        String token;
+        String expiresAt;
+        User user;
+    }
+    
+    static class User {
+        String username;
+        String role;
+        String[] permissions;
+        
+        User(String username, String role, String[] permissions) {
+            this.username = username;
+            this.role = role;
+            this.permissions = permissions;
+        }
+    }
+}
+```
+
+### 3. Quest Service (Business Logic)
+
+**File**: `projects/plugins/questui-plugin/src/main/java/com/argonathsystems/questui/services/QuestService.java`
+
+```java
+package com.argonathsystems.questui.services;
+
+import com.argonathsystems.framework.quest.*;
+import com.argonathsystems.questui.models.*;
+import com.argonathsystems.questui.repositories.QuestRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.util.List;
+import java.util.Optional;
+
+public class QuestService {
+    private static final Logger LOGGER = LoggerFactory.getLogger(QuestService.class);
+    
+    private final QuestRepository repository;
+    private final QuestValidator validator;
+    
+    public QuestService(QuestRepository repository) {
+        this.repository = repository;
+        this.validator = new QuestValidator();
+    }
+    
+    public QuestDefinition createQuest(CreateQuestRequest request) {
+        LOGGER.info("Creating new quest: {}", request.getId());
+        
+        QuestDefinition definition = new QuestDefinition();
+        definition.setId(request.getId());
+        definition.setMetadata(new QuestMetadata());
+        definition.getMetadata().setTitle(request.getTitle());
+        definition.getMetadata().setType(request.getType());
+        definition.getMetadata().setIsDraft(true);
+        definition.setVersion(1);
+        definition.setAuthor(request.getAuthor());
+        definition.setCreatedAt(Instant.now());
+        definition.setUpdatedAt(Instant.now());
+        
+        repository.save(definition);
+        return definition;
+    }
+    
+    public UpdateResult updateQuest(String questId, QuestDefinition updated, String changeDescription, String author) {
+        LOGGER.info("Updating quest: {}", questId);
+        
+        // Optimistic locking check
+        Optional<QuestDefinition> existingOpt = repository.load(questId);
+        if (existingOpt.isEmpty()) {
+            throw new NotFoundException("Quest not found: " + questId);
+        }
+        
+        QuestDefinition existing = existingOpt.get();
+        
+        // Validate
+        ValidationResult validation = validator.validate(updated);
+        
+        // Update version
+        updated.setVersion(existing.getVersion() + 1);
+        updated.setUpdatedAt(Instant.now());
+        updated.setAuthor(author);
+        
+        // Save current version to history
+        versionService.saveVersion(existing, changeDescription);
+        
+        // Save updated quest
+        repository.save(updated);
+        
+        // Hot-reload if published
+        if (!updated.getMetadata().getIsDraft()) {
+            hotReloadQuest(updated);
+        }
+        
+        return new UpdateResult(updated, validation);
+    }
+    
+    public PagedResult<QuestSummary> listQuests(QuestFilters filters, Pagination pagination) {
+        return repository.search(filters, pagination);
+    }
+    
+    public void publishQuest(String questId, String changeDescription, String author) {
+        LOGGER.info("Publishing quest: {}", questId);
+        
+        Optional<QuestDefinition> questOpt = repository.load(questId);
+        if (questOpt.isEmpty()) {
+            throw new NotFoundException("Quest not found: " + questId);
+        }
+        
+        QuestDefinition quest = questOpt.get();
+        
+        // Validate before publishing
+        ValidationResult validation = validator.validate(quest);
+        if (!validation.isValid()) {
+            throw new ValidationException("Cannot publish quest with errors", validation);
+        }
+        
+        // Mark as published
+        quest.getMetadata().setIsDraft(false);
+        quest.setPublishedVersion(quest.getVersion());
+        quest.setUpdatedAt(Instant.now());
+        
+        // Save version
+        versionService.saveVersion(quest, changeDescription);
+        
+        // Save quest
+        repository.save(quest);
+        
+        // Hot-reload into Quest Framework
+        hotReloadQuest(quest);
+    }
+    
+    private void hotReloadQuest(QuestDefinition definition) {
+        // Convert to Quest Framework format and reload
+        Quest quest = QuestFrameworkAdapter.convertToFramework(definition);
+        
+        // Register with Quest Manager
+        getQuestManager().registerQuest(quest);
+        
+        LOGGER.info("Hot-reloaded quest: {}", definition.getId());
+    }
+}
+```
+
+### 4. Frontend API Client Configuration
+
+**File**: `frontend/src/api/client.ts`
+
+```typescript
+import { Configuration, DefaultApi } from './generated';
+import axios, { AxiosError, AxiosRequestConfig } from 'axios';
+
+const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:19133/api/v1';
+
+// Create axios instance with retry logic
+const axiosInstance = axios.create({
+  baseURL: BASE_URL,
+  timeout: 30000,
+});
+
+// Request interceptor for auth
+axiosInstance.interceptors.request.use(
+  (config) => {
+    const token = localStorage.getItem('authToken');
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
+  },
+  (error) => Promise.reject(error)
+);
+
+// Response interceptor for error handling
+axiosInstance.interceptors.response.use(
+  (response) => response,
+  async (error: AxiosError) => {
+    const originalRequest = error.config as AxiosRequestConfig & { _retry?: boolean };
+    
+    // Retry on 401 with token refresh
+    if (error.response?.status === 401 && !originalRequest._retry) {
+      originalRequest._retry = true;
+      
+      try {
+        const refreshResponse = await axios.post(`${BASE_URL}/auth/refresh`);
+        const newToken = refreshResponse.data.token;
+        localStorage.setItem('authToken', newToken);
+        
+        if (originalRequest.headers) {
+          originalRequest.headers.Authorization = `Bearer ${newToken}`;
+        }
+        
+        return axiosInstance(originalRequest);
+      } catch (refreshError) {
+        // Refresh failed, redirect to login
+        localStorage.removeItem('authToken');
+        window.location.href = '/login';
+        return Promise.reject(refreshError);
+      }
+    }
+    
+    return Promise.reject(error);
+  }
+);
+
+// Configure OpenAPI client
+const configuration = new Configuration({
+  basePath: BASE_URL,
+});
+
+export const apiClient = new DefaultApi(configuration, BASE_URL, axiosInstance);
+
+export default apiClient;
+```
+
+### 5. Undo/Redo Command Pattern
+
+**File**: `frontend/src/stores/undoRedoStore.ts`
+
+```typescript
+import { create } from 'zustand';
+
+interface Command {
+  execute(): void;
+  undo(): void;
+  description: string;
+}
+
+interface UndoRedoState {
+  history: Command[];
+  currentIndex: number;
+  execute: (command: Command) => void;
+  undo: () => void;
+  redo: () => void;
+  canUndo: () => boolean;
+  canRedo: () => boolean;
+  clear: () => void;
+}
+
+export const useUndoRedoStore = create<UndoRedoState>((set, get) => ({
+  history: [],
+  currentIndex: -1,
+  maxSize: 50,
+  
+  execute: (command: Command) => {
+    const { history, currentIndex, maxSize } = get();
+    
+    // Execute the command
+    command.execute();
+    
+    // Truncate history after current index
+    const newHistory = history.slice(0, currentIndex + 1);
+    newHistory.push(command);
+    
+    // Maintain max size
+    if (newHistory.length > maxSize) {
+      newHistory.shift();
+    }
+    
+    set({
+      history: newHistory,
+      currentIndex: newHistory.length - 1,
+    });
+  },
+  
+  undo: () => {
+    const { history, currentIndex } = get();
+    
+    if (currentIndex >= 0) {
+      history[currentIndex].undo();
+      set({ currentIndex: currentIndex - 1 });
+    }
+  },
+  
+  redo: () => {
+    const { history, currentIndex } = get();
+    
+    if (currentIndex < history.length - 1) {
+      const nextIndex = currentIndex + 1;
+      history[nextIndex].execute();
+      set({ currentIndex: nextIndex });
+    }
+  },
+  
+  canUndo: () => get().currentIndex >= 0,
+  canRedo: () => get().currentIndex < get().history.length - 1,
+  
+  clear: () => set({ history: [], currentIndex: -1 }),
+}));
+```
+
+---
+
 ## Phase 1: Project Setup
 
 ### UI-001: Project Initialization
