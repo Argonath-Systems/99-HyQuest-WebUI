@@ -410,9 +410,18 @@ const EditorContent = () => {
             nodeTypes={nodeTypes}
             fitView
             snapToGrid
-            snapGrid={[15, 15]}
+            snapGrid={[20, 20]}
+            defaultEdgeOptions={{
+              type: 'smoothstep',
+              animated: true,
+            }}
           >
-            <Background color="#2a2a2a" gap={20} />
+            <Background 
+              color="#3a3a3a" 
+              gap={20} 
+              size={2}
+              variant="dots"
+            />
             <Controls />
             <MiniMap nodeColor="#d4af37" maskColor="rgba(0, 0, 0, 0.6)" />
           </ReactFlow>
