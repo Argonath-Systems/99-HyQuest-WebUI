@@ -10,10 +10,14 @@ import {
   Text,
   Center,
   Stack,
+  Alert,
+  Badge,
 } from '@mantine/core';
 import { useForm } from '@mantine/form';
 import { notifications } from '@mantine/notifications';
+import { IconInfoCircle } from '@tabler/icons-react';
 import { apiClient, setAuthToken } from '../api/client';
+import { ENV, isPublicMode, isPrivateMode } from '../config/environment';
 
 export const Login = () => {
   const navigate = useNavigate();
@@ -21,8 +25,8 @@ export const Login = () => {
 
   const form = useForm({
     initialValues: {
-      username: '',
-      password: '',
+      username: ENV.DEFAULT_USERNAME,
+      password: ENV.DEFAULT_PASSWORD,
     },
     validate: {
       username: (value) => (value.length < 1 ? 'Username is required' : null),
@@ -65,9 +69,57 @@ export const Login = () => {
           <Title order={2} ta="center" mb="md" c="gold">
             HyQuestUI
           </Title>
-          <Text c="dimmed" size="sm" ta="center" mb="xl">
+          <Text c="dimmed" size="sm" ta="center" mb="md">
             Quest Designer for Hytale
           </Text>
+
+          {ENV.SHOW_MODE_INDICATOR && (
+            <Center mb="xl">
+              <Badge
+                size="lg"
+                variant={isPublicMode() ? 'outline' : 'filled'}
+                color={isPublicMode() ? 'blue' : 'green'}
+              >
+                {isPublicMode() ? 'PUBLIC MODE' : 'PRIVATE MODE'}
+              </Badge>
+            </Center>
+          )}
+
+          {isPublicMode() && (
+            <Alert
+              icon={<IconInfoCircle />}
+              title="Public Mode"
+              color="blue"
+              variant="light"
+              mb="xl"
+            >
+              <Stack gap="xs">
+                <Text size="sm">
+                  Running in <strong>public mode</strong> with mock data. Any
+                  credentials will work.
+                </Text>
+                <Text size="sm" c="dimmed">
+                  To use a real Hytale server, set{' '}
+                  <code>VITE_DEPLOYMENT_MODE=private</code> in your .env file.
+                </Text>
+              </Stack>
+            </Alert>
+          )}
+
+          {isPrivateMode() && (
+            <Alert
+              icon={<IconInfoCircle />}
+              title="Private Mode"
+              color="green"
+              variant="light"
+              mb="xl"
+            >
+              <Text size="sm">
+                Connected to Hytale server at{' '}
+                <strong>{ENV.API_BASE_URL}</strong>
+              </Text>
+            </Alert>
+          )}
 
           <form onSubmit={form.onSubmit(handleSubmit)}>
             <Stack>

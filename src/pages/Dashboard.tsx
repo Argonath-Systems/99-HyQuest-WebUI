@@ -38,20 +38,18 @@ export const Dashboard = () => {
     try {
       setLoading(true);
       const response = await apiClient.questsGet(
-        typeFilter as 'STATIC' | 'TEMPLATE' | 'GENERATED' | undefined,
-        undefined,
-        undefined,
-        search || undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
         page,
-        20
+        20,
+        search || undefined,
+        typeFilter || undefined,
+        undefined
       );
       
-      setQuests(response.data.items || []);
-      setTotalPages(response.data.totalPages || 1);
+      // Handle both mock API (quests) and real API (items) response formats
+      const questList = (response.data as any).quests || (response.data as any).items || [];
+      const total = (response.data as any).total || 0;
+      setQuests(questList);
+      setTotalPages(Math.ceil(total / 20));
     } catch (error) {
       notifications.show({
         title: 'Error',

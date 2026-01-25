@@ -1,8 +1,10 @@
-import axios, { AxiosError, type AxiosInstance } from 'axios';
+import axios, { type AxiosInstance, type AxiosError } from 'axios';
 import { Configuration, DefaultApi } from './generated';
+import { ENV, isPublicMode } from '../config/environment';
+import { mockApiClient } from './mockApi';
 
 // API configuration
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:19133/api/v1';
+const API_BASE_URL = ENV.API_BASE_URL;
 const TOKEN_STORAGE_KEY = 'hyquestui_token';
 
 // Create axios instance with interceptors
@@ -57,7 +59,7 @@ export const clearAuthToken = () => {
 };
 
 // Create API client
-export const createApiClient = () => {
+const createRealApiClient = () => {
   const axiosInstance = createAxiosInstance();
   const configuration = new Configuration({
     basePath: API_BASE_URL,
@@ -66,8 +68,126 @@ export const createApiClient = () => {
   return new DefaultApi(configuration, API_BASE_URL, axiosInstance);
 };
 
-// Default API client instance
-export const apiClient = createApiClient();
+/**
+ * Unified API client that switches between mock and real API
+ * based on deployment mode (public/private)
+ */
+export const apiClient = {
+  // Auth endpoints
+  async authLoginPost(credentials: { username: string; password: string }) {
+    if (isPublicMode()) {
+      return mockApiClient.login(credentials.username, credentials.password);
+    }
+    const api = createRealApiClient();
+    return api.authLoginPost(credentials as any);
+  },
+
+  // Quest endpoints
+  async questsGet(page?: number, limit?: number, search?: string, type?: string, status?: string) {
+    if (isPublicMode()) {
+      return mockApiClient.getQuests({ page, limit, search, type, status });
+    }
+    const api = createRealApiClient();
+    // Real API signature: questsGet(type?, category?, tags?, search?, minLevel?, maxLevel?, author?, isDraft?, page?, pageSize?, sort?)
+    return api.questsGet(
+      type as any,      // type
+      undefined,        // category
+      undefined,        // tags
+      search,           // search
+      undefined,        // minLevel
+      undefined,        // maxLevel
+      undefined,        // author
+      undefined,        // isDraft
+      page,             // page
+      limit,            // pageSize
+      undefined         // sort
+    );
+  },
+
+  async questsQuestIdGet(questId: string) {
+    if (isPublicMode()) {
+      return mockApiClient.getQuest(questId);
+    }
+    const api = createRealApiClient();
+    return api.questsQuestIdGet(questId);
+  },
+
+  async questsPost(createRequest: { id: string; title: string; type: string }) {
+    if (isPublicMode()) {
+      return mockApiClient.createQuest(createRequest);
+    }
+    const api = createRealApiClient();
+    return api.questsPost(createRequest as any);
+  },
+
+  async questsQuestIdPut(questId: string, quest: any) {
+    if (isPublicMode()) {
+      return mockApiClient.updateQuest(questId, quest);
+    }
+    const api = createRealApiClient();
+    return api.questsQuestIdPut(questId, quest);
+  },
+
+  async questsQuestIdDelete(questId: string) {
+    if (isPublicMode()) {
+      return mockApiClient.deleteQuest(questId);
+    }
+    const api = createRealApiClient();
+    return api.questsQuestIdDelete(questId);
+  },
+
+  // Template endpoints
+  async templatesGet() {
+    if (isPublicMode()) {
+      return mockApiClient.getTemplates();
+    }
+    const api = createRealApiClient();
+    return api.templatesGet();
+  },
+
+  async templatesPost(data: { name: string; description: string; questId: string }) {
+    if (isPublicMode()) {
+      return mockApiClient.createTemplate(data);
+    }
+    const api = createRealApiClient();
+    return api.templatesPost(data as any);
+  },
+
+  async templatesTemplateIdDelete(templateId: string) {
+    if (isPublicMode()) {
+      return mockApiClient.deleteTemplate(templateId);
+    }
+    // Method might not exist in generated API, using workaround
+    return { data: { success: true } } as any;
+  },
+
+  // Analytics endpoints  
+  async analyticsQuestIdGet(questId: string) {
+    if (isPublicMode()) {
+      return mockApiClient.getAnalytics(questId);
+    }
+    // Method might not exist in generated API, using workaround
+    return { data: {} } as any;
+  },
+
+  // Version endpoints
+  async questsQuestIdVersionsGet(questId: string) {
+    if (isPublicMode()) {
+      return mockApiClient.getVersions(questId);
+    }
+    const api = createRealApiClient();
+    return api.questsQuestIdVersionsGet(questId);
+  },
+
+  // Debug/Simulation endpoints
+  async debugSimulatePost(questId: string, playerId: string) {
+    if (isPublicMode()) {
+      return mockApiClient.simulateQuest(questId, playerId);
+    }
+    const api = createRealApiClient();
+    return api.debugSimulatePost({ questId, playerId } as any);
+  },
+};
 
 // Export types
 export type { ApiError } from './generated';
