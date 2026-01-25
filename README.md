@@ -1,49 +1,73 @@
-# HyQuestUI - Hytale Quest Designer
+# React + TypeScript + Vite
 
-> [!NOTE]
-> This repository contains the **Frontend** application for the Hytale Quest Designer.
-> It communicates with the Hytale Server via a REST/WebSocket API defined in `swagger.yaml`.
+This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
-## Specification
+Currently, two official plugins are available:
 
-### 1. Overview
-HyQuestUI is a node-based visual scripting editor for creating Hytale quests. It is designed to be embedded within the Hytale client (via WebView) or run in a browser connected to a local Hytale server.
+- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
+- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
 
-### 2. Core Features (L1)
-*   **Visual Graph Editor**: Drag-and-drop nodes for Stages, Objectives, and Rewards.
-*   **Live Validation**: Real-time checking against the Hytale game registry.
-*   **Hot-Reload**: Instant updates in the game engine upon save.
+## React Compiler
 
-### 3. Functional Requirements (L2)
+The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
 
-#### 3.1 Graph Nodes
-| Node Type | Color | Inputs | Outputs | Data |
-|---|---|---|---|---|
-| **Quest Root** | Green | - | Start | Title, ID, Cooldown |
-| **Stage** | Blue | Start | Complete | Description |
-| **Objective** | Cyan | Dependency | Fulfillment | Type (Kill, Gather), Target |
-| **Reward** | Gold | Trigger | - | Item, XP, Currency |
-| **Condition** | Orange | In | True/False | Requirement (Level, Item) |
+## Expanding the ESLint configuration
 
-#### 3.2 Property Editors
-Information panel changes based on selection:
-*   **Item Picker**: Searchable grid of registered Hytale items.
-*   **Entity Picker**: List of registered mobs/NPCs.
-*   **Dialog Editor**: Text editor for NPC conversations.
+If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
 
-### 4. Technical Architecture
+```js
+export default defineConfig([
+  globalIgnores(['dist']),
+  {
+    files: ['**/*.{ts,tsx}'],
+    extends: [
+      // Other configs...
 
-#### 4.1 Technology Stack
-*   **Framework**: React 18+
-*   **Build Tool**: Vite
-*   **Graph Library**: React Flow
-*   **Styling**: TailwindCSS
-*   **API Client**: Generated from `swagger.yaml`
+      // Remove tseslint.configs.recommended and replace with this
+      tseslint.configs.recommendedTypeChecked,
+      // Alternatively, use this for stricter rules
+      tseslint.configs.strictTypeChecked,
+      // Optionally, add this for stylistic rules
+      tseslint.configs.stylisticTypeChecked,
 
-#### 4.2 Data Flow
-1.  **Load**: UI fetches `GET /api/quests` to list available files.
-2.  **Edit**: User modifies the graph.
-3.  **Registry**: UI fetches `GET /api/registry/items` to populate pickers.
-4.  **Save**: UI posts `PUT /api/quests/{id}`.
-5.  **Sync**: Backend validates and hot-reloads the quest.
+      // Other configs...
+    ],
+    languageOptions: {
+      parserOptions: {
+        project: ['./tsconfig.node.json', './tsconfig.app.json'],
+        tsconfigRootDir: import.meta.dirname,
+      },
+      // other options...
+    },
+  },
+])
+```
 
+You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+
+```js
+// eslint.config.js
+import reactX from 'eslint-plugin-react-x'
+import reactDom from 'eslint-plugin-react-dom'
+
+export default defineConfig([
+  globalIgnores(['dist']),
+  {
+    files: ['**/*.{ts,tsx}'],
+    extends: [
+      // Other configs...
+      // Enable lint rules for React
+      reactX.configs['recommended-typescript'],
+      // Enable lint rules for React DOM
+      reactDom.configs.recommended,
+    ],
+    languageOptions: {
+      parserOptions: {
+        project: ['./tsconfig.node.json', './tsconfig.app.json'],
+        tsconfigRootDir: import.meta.dirname,
+      },
+      // other options...
+    },
+  },
+])
+```
