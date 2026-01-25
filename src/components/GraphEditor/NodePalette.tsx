@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { Stack, TextInput, Paper, Text, Group, ScrollArea, Divider } from '@mantine/core';
+import { Stack, Paper, Text, Group, Collapse, ActionIcon, SimpleGrid, Box } from '@mantine/core';
 import { 
-  IconSearch, IconRocket, IconCircleDot, IconTarget, IconGift, 
+  IconChevronDown, IconChevronRight,
+  IconRocket, IconCircleDot, IconTarget, IconGift, 
   IconGitBranch, IconBolt, IconMessages, IconNote, IconCheck,
   IconMapPin, IconClock, IconUsers, IconSword
 } from '@tabler/icons-react';
@@ -139,81 +140,93 @@ interface NodePaletteProps {
   onDragStart: (event: React.DragEvent, nodeType: string) => void;
 }
 
-export const NodePalette = ({ onDragStart }: NodePaletteProps) => {
-  const [search, setSearch] = useState('');
-
-  const filteredItems = paletteItems.filter(
-    (item) =>
-      item.label.toLowerCase().includes(search.toLowerCase()) ||
-      item.description.toLowerCase().includes(search.toLowerCase()) ||
-      item.category.toLowerCase().includes(search.toLowerCase())
-  );
-
-  const categories = Array.from(new Set(filteredItems.map((item) => item.category)));
+const CategorySection = ({ 
+  title, 
+  items, 
+  onDragStart, 
+  defaultOpen = true 
+}: { 
+  title: string; 
+  items: NodePaletteItem[]; 
+  onDragStart: (event: React.DragEvent, nodeType: string) => void;
+  defaultOpen?: boolean;
+}) => {
+  const [opened, setOpened] = useState(defaultOpen);
 
   return (
-    <Stack gap="md" style={{ height: '100%' }}>
-      <TextInput
-        placeholder="Search nodes..."
-        leftSection={<IconSearch size={16} />}
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-        size="sm"
-      />
-
-      <ScrollArea style={{ flex: 1 }}>
-        <Stack gap="md">
-          {categories.map((category) => (
-            <div key={category}>
-              <Text size="xs" fw={600} c="dimmed" mb="xs">
-                {category}
+    <Box>
+      <Group 
+        onClick={() => setOpened(!opened)} 
+        style={{ cursor: 'pointer', userSelect: 'none' }}
+        p="xs"
+        mb="xs"
+      >
+        <ActionIcon size="xs" variant="subtle">
+          {opened ? <IconChevronDown size={14} /> : <IconChevronRight size={14} />}
+        </ActionIcon>
+        <Text size="xs" fw={600} style={{ flex: 1 }}>
+          {title}
+        </Text>
+      </Group>
+      <Collapse in={opened}>
+        <SimpleGrid cols={2} spacing="xs" mb="md">
+          {items.map((item) => (
+            <Paper
+              key={item.type}
+              p={8}
+              radius="md"
+              withBorder
+              style={{
+                cursor: 'grab',
+                borderColor: item.color,
+                borderWidth: 1.5,
+                backgroundColor: 'rgba(0, 0, 0, 0.2)',
+                transition: 'all 0.2s',
+                minHeight: 56,
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 4,
+              }}
+              onDragStart={(event) => onDragStart(event, item.type)}
+              draggable
+              onMouseEnter={(e) => {
+                e.currentTarget.style.transform = 'scale(1.05)';
+                e.currentTarget.style.boxShadow = `0 0 8px ${item.color}`;
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.transform = 'scale(1)';
+                e.currentTarget.style.boxShadow = 'none';
+              }}
+              title={item.description}
+            >
+              <div style={{ color: item.color }}>{item.icon}</div>
+              <Text size="11px" fw={500} ta="center" lineClamp={2} style={{ lineHeight: 1.2 }}>
+                {item.label}
               </Text>
-              <Stack gap="xs">
-                {filteredItems
-                  .filter((item) => item.category === category)
-                  .map((item) => (
-                    <Paper
-                      key={item.type}
-                      p="sm"
-                      radius="md"
-                      withBorder
-                      style={{
-                        cursor: 'grab',
-                        borderColor: item.color,
-                        borderWidth: 2,
-                        backgroundColor: 'rgba(0, 0, 0, 0.3)',
-                        transition: 'all 0.2s',
-                      }}
-                      onDragStart={(event) => onDragStart(event, item.type)}
-                      draggable
-                      onMouseEnter={(e) => {
-                        e.currentTarget.style.transform = 'scale(1.02)';
-                        e.currentTarget.style.borderColor = '#d4af37';
-                      }}
-                      onMouseLeave={(e) => {
-                        e.currentTarget.style.transform = 'scale(1)';
-                        e.currentTarget.style.borderColor = item.color;
-                      }}
-                    >
-                      <Group gap="sm">
-                        <div style={{ color: item.color }}>{item.icon}</div>
-                        <div style={{ flex: 1 }}>
-                          <Text size="sm" fw={500}>
-                            {item.label}
-                          </Text>
-                          <Text size="xs" c="dimmed">
-                            {item.description}
-                          </Text>
-                        </div>
-                      </Group>
-                    </Paper>
-                  ))}
-              </Stack>
-              <Divider my="md" />
-            </div>
+            </Paper>
           ))}
-        </Stack>
-      </ScrollArea>
+        </SimpleGrid>
+      </Collapse>
+    </Box>
+  );
+};
+
+export const NodePalette = ({ onDragStart }: NodePaletteProps) => {
+  const categories = Array.from(new Set(paletteItems.map((item) => item.category)));
+
+  return (
+    <Stack gap={0} style={{ height: '100%', overflowY: 'auto', overflowX: 'hidden' }}>
+      {categories.map((category, index) => (
+        <CategorySection
+          key={category}
+          title={category}
+          items={paletteItems.filter((item) => item.category === category)}
+          onDragStart={onDragStart}
+          defaultOpen={index === 0}
+        />
+      ))}
     </Stack>
   );
 };

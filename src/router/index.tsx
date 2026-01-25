@@ -13,19 +13,19 @@ const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
 
 const router = createBrowserRouter([
   {
-    path: '/login',
-    element: <Login />,
-  },
-  {
     path: '/',
     element: (
       <ProtectedRoute>
-        <Dashboard />
+        <Editor />
       </ProtectedRoute>
     ),
   },
   {
-    path: '/editor/:questId',
+    path: '/login',
+    element: <Login />,
+  },
+  {
+    path: '/editor/:questId?',
     element: (
       <ProtectedRoute>
         <Editor />

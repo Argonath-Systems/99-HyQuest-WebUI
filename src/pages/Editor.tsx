@@ -1,12 +1,13 @@
 import { useEffect, useState, useCallback, useRef, type DragEvent } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { AppShell, Group, Button, Title, Loader, Center, Tooltip, ActionIcon } from '@mantine/core';
-import { IconDeviceFloppy, IconPlayerPlay, IconArrowLeft, IconArrowBackUp, IconArrowForwardUp, IconSettings, IconDownload, IconUpload } from '@tabler/icons-react';
+import { IconDeviceFloppy, IconPlayerPlay, IconArrowBackUp, IconArrowForwardUp, IconSettings } from '@tabler/icons-react';
 import {
   ReactFlow,
   Background,
   Controls,
   MiniMap,
+  BackgroundVariant,
   type Node,
   type Edge,
   type Connection,
@@ -24,7 +25,10 @@ import { apiClient } from '../api/client';
 import type { QuestDefinition } from '../api/generated';
 import { nodeTypes } from '../components/GraphEditor';
 import { NodePalette } from '../components/GraphEditor/NodePalette';
-import { PropertiesInspector } from '../components/GraphEditor/PropertiesInspector';
+import { QuestHierarchyPanel } from '../components/GraphEditor/QuestHierarchyPanel';
+import { NodePropertiesModal } from '../components/GraphEditor/NodePropertiesModal';
+import { FileMenu } from '../components/GraphEditor/FileMenu';
+import { QuestNameOverlay } from '../components/GraphEditor/QuestNameOverlay';
 import { QuestMetadataEditor } from '../components/QuestMetadataEditor';
 import { useHistoryState } from '../hooks/useHistoryState';
 import { useUnsavedChanges } from '../hooks/useUnsavedChanges';
@@ -37,6 +41,14 @@ interface GraphState {
   edges: Edge[];
 }
 
+interface QuestCollectionItem {
+  id: string;
+  title: string;
+  metadata: any;
+  nodes: Node[];
+  edges: Edge[];
+}
+
 const EditorContent = () => {
   const { questId } = useParams<{ questId: string }>();
   const navigate = useNavigate();
@@ -44,6 +56,8 @@ const EditorContent = () => {
   const { screenToFlowPosition } = useReactFlow();
   
   const [quest, setQuest] = useState<QuestDefinition | null>(null);
+  const [questCollection, setQuestCollection] = useState<QuestCollectionItem[]>([]);
+  const [currentQuestId, setCurrentQuestId] = useState<string>('');
   const {
     state: graphState,
     setState: setGraphState,
@@ -58,7 +72,9 @@ const EditorContent = () => {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [metadataEditorOpened, setMetadataEditorOpened] = useState(false);
+  const [propertiesModalOpened, setPropertiesModalOpened] = useState(false);
   const [initialState, setInitialState] = useState<string>('');
+  const [justSwitchedQuest, setJustSwitchedQuest] = useState(false);
   
   const nodes = graphState.nodes;
   const edges = graphState.edges;
@@ -106,38 +122,103 @@ const EditorContent = () => {
     }
   };
 
-  const initializeNewQuest = () => {
-    const initialNode: Node = {
-      id: 'root',
-      type: 'questRoot',
-      position: { x: 250, y: 100 },
-      data: { label: 'New Quest', config: { frequency: 'ONCE', cooldown: 0 } },
-    };
+  const initializeNewQuest = async () => {
+    // Load all example quests by default
+    const exampleFiles = [
+      { file: 'tutorial_first_steps.json', id: 'tutorial' },
+      { file: 'daily_wolf_hunt.json', id: 'daily' },
+      { file: 'dungeon_crypts_descent.json', id: 'dungeon' },
+      { file: 'event_merchant_rescue.json', id: 'event' },
+    ];
 
-    const metadata = {
-      title: 'New Quest',
-      description: '',
-      category: '',
-      type: 'STATIC',
-      isDraft: true,
-    };
+    const loadedQuests: QuestCollectionItem[] = [];
+    
+    for (const { file, id } of exampleFiles) {
+      try {
+        const response = await fetch(`/examples/${file}`);
+        const data = await response.json();
+        
+        if (data.quest) {
+          loadedQuests.push({
+            id,
+            title: data.quest.metadata?.title || file.replace('.json', ''),
+            metadata: data.quest.metadata,
+            nodes: data.quest.nodes || [],
+            edges: data.quest.edges || [],
+          });
+        }
+      } catch (error) {
+        console.warn(`Could not load ${file}:`, error);
+      }
+    }
 
-    resetHistory({ nodes: [initialNode], edges: [] });
-    setQuest({
-      id: 'new',
-      nodes: [initialNode as any],
-      edges: [],
-      metadata,
-    });
+    // Set the quest collection
+    setQuestCollection(loadedQuests);
 
-    // Set initial state for unsaved changes tracking
-    setInitialState(
-      JSON.stringify({
-        nodes: [initialNode],
+    // Load the first quest (tutorial) as the active quest
+    if (loadedQuests.length > 0) {
+      const firstQuest = loadedQuests[0];
+      setCurrentQuestId(firstQuest.id);
+      
+      resetHistory({
+        nodes: firstQuest.nodes,
+        edges: firstQuest.edges,
+      });
+      
+      setQuest({
+        id: firstQuest.id,
+        nodes: firstQuest.nodes as any,
+        edges: firstQuest.edges as any,
+        metadata: firstQuest.metadata,
+      });
+      
+      setInitialState(
+        JSON.stringify({
+          nodes: firstQuest.nodes,
+          edges: firstQuest.edges,
+          metadata: firstQuest.metadata,
+        })
+      );
+
+      notifications.show({
+        title: 'Examples Loaded! 🎉',
+        message: `${loadedQuests.length} example quests loaded. Switch between them in the right panel.`,
+        color: 'green',
+        autoClose: 5000,
+      });
+    } else {
+      // Fallback to empty quest if no examples loaded
+      const initialNode: Node = {
+        id: 'root',
+        type: 'questRoot',
+        position: { x: 250, y: 100 },
+        data: { label: 'New Quest', config: { frequency: 'ONCE', cooldown: 0 } },
+      };
+
+      const metadata = {
+        title: 'New Quest',
+        description: '',
+        category: '',
+        type: 'STATIC',
+        isDraft: true,
+      };
+
+      resetHistory({ nodes: [initialNode], edges: [] });
+      setQuest({
+        id: 'new',
+        nodes: [initialNode as any],
         edges: [],
         metadata,
-      })
-    );
+      });
+
+      setInitialState(
+        JSON.stringify({
+          nodes: [initialNode],
+          edges: [],
+          metadata,
+        })
+      );
+    }
     
     setLoading(false);
   };
@@ -162,6 +243,18 @@ const EditorContent = () => {
     [setGraphState]
   );
 
+  const onEdgesDelete = useCallback(
+    (edgesToDelete: Edge[]) => {
+      setGraphState((prev) => ({
+        ...prev,
+        edges: prev.edges.filter(
+          (edge) => !edgesToDelete.some((e) => e.id === edge.id)
+        ),
+      }));
+    },
+    [setGraphState]
+  );
+
   const onConnect = useCallback(
     (connection: Connection) => {
       const edge: Edge = {
@@ -180,6 +273,7 @@ const EditorContent = () => {
 
   const onNodeClick = useCallback((_event: React.MouseEvent, node: Node) => {
     setSelectedNode(node);
+    setPropertiesModalOpened(true);
   }, []);
 
   const onPaneClick = useCallback(() => {
@@ -246,7 +340,53 @@ const EditorContent = () => {
       edges: prev.edges.filter((edge) => edge.source !== nodeId && edge.target !== nodeId),
     }));
     setSelectedNode(null);
+    setPropertiesModalOpened(false);
   }, [setGraphState]);
+
+  const handleNewQuest = useCallback(() => {
+    if (hasUnsavedChanges) {
+      if (!confirm('You have unsaved changes. Create a new quest anyway?')) {
+        return;
+      }
+    }
+    
+    const initialNode: Node = {
+      id: 'root',
+      type: 'questRoot',
+      position: { x: 250, y: 100 },
+      data: { label: 'New Quest', config: { frequency: 'ONCE', cooldown: 0 } },
+    };
+
+    const metadata = {
+      title: 'New Quest',
+      description: '',
+      category: '',
+      type: 'STATIC',
+      isDraft: true,
+    };
+
+    resetHistory({ nodes: [initialNode], edges: [] });
+    setQuest({
+      id: 'new',
+      nodes: [initialNode as any],
+      edges: [],
+      metadata,
+    });
+
+    setInitialState(
+      JSON.stringify({
+        nodes: [initialNode],
+        edges: [],
+        metadata,
+      })
+    );
+    
+    notifications.show({
+      title: 'New Quest Created',
+      message: 'Starting with a fresh quest',
+      color: 'green',
+    });
+  }, [hasUnsavedChanges, resetHistory]);
 
   const handleExport = useCallback(() => {
     const exportData = {
@@ -367,6 +507,80 @@ const EditorContent = () => {
     });
   };
 
+  const handleQuestSwitch = useCallback((questId: string) => {
+    const questToLoad = questCollection.find(q => q.id === questId);
+    if (!questToLoad) return;
+
+    // Check for changes before allowing switch
+    const currentStateBeforeSwitch = JSON.stringify({ nodes, edges, metadata: quest?.metadata });
+    const hasChanges = currentStateBeforeSwitch !== initialState && !justSwitchedQuest;
+
+    if (hasChanges) {
+      if (!confirm('You have unsaved changes. Switch quest anyway?')) {
+        return;
+      }
+    }
+
+    setCurrentQuestId(questId);
+    setJustSwitchedQuest(true);
+    
+    resetHistory({
+      nodes: questToLoad.nodes,
+      edges: questToLoad.edges,
+    });
+    
+    setQuest({
+      id: questToLoad.id,
+      nodes: questToLoad.nodes as any,
+      edges: questToLoad.edges as any,
+      metadata: questToLoad.metadata,
+    });
+    
+    // Update initial state immediately after setting quest
+    const newInitialState = JSON.stringify({
+      nodes: questToLoad.nodes,
+      edges: questToLoad.edges,
+      metadata: questToLoad.metadata,
+    });
+    setInitialState(newInitialState);
+
+    // Reset the flag after a short delay
+    setTimeout(() => setJustSwitchedQuest(false), 100);
+
+    notifications.show({
+      title: 'Quest Loaded',
+      message: `Now viewing: ${questToLoad.title}`,
+      color: 'blue',
+    });
+  }, [questCollection, nodes, edges, quest, initialState, justSwitchedQuest, resetHistory]);
+
+  const handleAddNode = useCallback(() => {
+    const newNode: Node = {
+      id: getNodeId(),
+      type: 'stage',
+      position: { 
+        x: 100 + Math.random() * 200, 
+        y: 100 + Math.random() * 200 
+      },
+      data: { 
+        label: 'New Stage',
+        config: {},
+      },
+    };
+
+    setGraphState((prev) => ({
+      ...prev,
+      nodes: [...prev.nodes, newNode],
+    }));
+
+    notifications.show({
+      title: 'Node Added',
+      message: 'New stage node added to canvas',
+      color: 'green',
+      autoClose: 2000,
+    });
+  }, [setGraphState]);
+
   const handleMetadataSave = (metadata: any) => {
     setQuest((prev) => (prev ? { ...prev, metadata } : null));
   };
@@ -395,14 +609,7 @@ const EditorContent = () => {
       <AppShell.Header>
         <Group h="100%" px="md" justify="space-between">
           <Group>
-            <Button
-              variant="subtle"
-              leftSection={<IconArrowLeft size={16} />}
-              onClick={() => navigate('/')}
-            >
-              Back
-            </Button>
-            <Title order={4}>{quest?.metadata?.title || 'Untitled Quest'}</Title>
+            <Title order={4} c="gold">HyQuestUI</Title>
           </Group>
           <Group>
             <Tooltip label="Undo (Ctrl+Z)">
@@ -437,26 +644,6 @@ const EditorContent = () => {
                 <IconSettings size={18} />
               </ActionIcon>
             </Tooltip>
-            <Tooltip label="Export Quest">
-              <ActionIcon
-                variant="subtle"
-                color="blue"
-                size="lg"
-                onClick={handleExport}
-              >
-                <IconDownload size={18} />
-              </ActionIcon>
-            </Tooltip>
-            <Tooltip label="Import Quest">
-              <ActionIcon
-                variant="subtle"
-                color="violet"
-                size="lg"
-                onClick={handleImport}
-              >
-                <IconUpload size={18} />
-              </ActionIcon>
-            </Tooltip>
             <Button
               leftSection={<IconPlayerPlay size={16} />}
               variant="light"
@@ -485,12 +672,20 @@ const EditorContent = () => {
       </AppShell.Navbar>
 
       <AppShell.Main>
-        <div ref={reactFlowWrapper} style={{ width: '100%', height: 'calc(100vh - 60px)' }}>
+        <FileMenu
+          onNew={handleNewQuest}
+          onImport={handleImport}
+          onExport={handleExport}
+          hasUnsavedChanges={hasUnsavedChanges}
+        />
+        <div ref={reactFlowWrapper} style={{ width: '100%', height: 'calc(100vh - 60px)', position: 'relative' }}>
+          <QuestNameOverlay questName={quest?.metadata?.title || null} />
           <ReactFlow
             nodes={nodes}
             edges={edges}
             onNodesChange={onNodesChange}
             onEdgesChange={onEdgesChange}
+            onEdgesDelete={onEdgesDelete}
             onConnect={onConnect}
             onNodeClick={onNodeClick}
             onPaneClick={onPaneClick}
@@ -509,7 +704,7 @@ const EditorContent = () => {
               color="#3a3a3a" 
               gap={20} 
               size={2}
-              variant="dots"
+              variant={BackgroundVariant.Dots}
             />
             <Controls />
             <MiniMap nodeColor="#d4af37" maskColor="rgba(0, 0, 0, 0.6)" />
@@ -518,10 +713,24 @@ const EditorContent = () => {
       </AppShell.Main>
 
       <AppShell.Aside>
-        <PropertiesInspector
-          selectedNode={selectedNode}
-          onUpdateNode={handleUpdateNode}
-          onDeleteNode={handleDeleteNode}
+        <QuestHierarchyPanel
+          nodes={nodes}
+          edges={edges}
+          onNodeSelect={(nodeId) => {
+            const node = nodes.find(n => n.id === nodeId);
+            if (node) {
+              setSelectedNode(node);
+              setPropertiesModalOpened(true);
+            }
+          }}
+          questCollection={questCollection.map(q => ({
+            id: q.id,
+            title: q.title,
+            nodeCount: q.nodes.length,
+          }))}
+          currentQuestId={currentQuestId}
+          onQuestSwitch={handleQuestSwitch}
+          onAddNode={handleAddNode}
         />
       </AppShell.Aside>
 
@@ -530,6 +739,14 @@ const EditorContent = () => {
         onClose={() => setMetadataEditorOpened(false)}
         metadata={quest?.metadata || null}
         onSave={handleMetadataSave}
+      />
+
+      <NodePropertiesModal
+        opened={propertiesModalOpened}
+        onClose={() => setPropertiesModalOpened(false)}
+        node={selectedNode}
+        onUpdate={handleUpdateNode}
+        onDelete={handleDeleteNode}
       />
     </AppShell>
   );

@@ -45,24 +45,56 @@ export const ConditionNode = memo(({ data, selected }: ConditionNodeProps) => {
             {data.config.requirement}
           </Text>
         )}
+
+        {/* Branch labels */}
+        <Stack gap={8} mt={4}>
+          <Group gap={4} justify="flex-end">
+            <Text size="10px" c="#51cf66" fw={600}>
+              TRUE
+            </Text>
+            <Handle
+              type="source"
+              position={Position.Right}
+              id="true"
+              style={{
+                background: '#51cf66',
+                width: 8,
+                height: 8,
+                position: 'relative',
+                right: -16,
+                top: 0,
+                transform: 'none',
+              }}
+              title="Condition is true"
+            />
+          </Group>
+          <Group gap={4} justify="flex-end">
+            <Text size="10px" c="#fa5252" fw={600}>
+              FALSE
+            </Text>
+            <Handle
+              type="source"
+              position={Position.Right}
+              id="false"
+              style={{
+                background: '#fa5252',
+                width: 8,
+                height: 8,
+                position: 'relative',
+                right: -16,
+                top: 0,
+                transform: 'none',
+              }}
+              title="Condition is false"
+            />
+          </Group>
+        </Stack>
       </Stack>
       
       <Handle
         type="target"
         position={Position.Left}
         style={{ background: '#ff922b', width: 8, height: 8 }}
-      />
-      <Handle
-        type="source"
-        position={Position.Right}
-        id="true"
-        style={{ background: '#51cf66', width: 8, height: 8, top: '30%' }}
-      />
-      <Handle
-        type="source"
-        position={Position.Right}
-        id="false"
-        style={{ background: '#fa5252', width: 8, height: 8, top: '70%' }}
       />
     </Paper>
   );
