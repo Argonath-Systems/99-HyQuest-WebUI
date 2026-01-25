@@ -1,5 +1,5 @@
-import { Stack, Text, Paper, Group, ActionIcon, ScrollArea, Tree, type TreeNodeData, Divider, Tooltip } from '@mantine/core';
-import { IconFolder, IconFile, IconChevronRight, IconPlus, IconEye } from '@tabler/icons-react';
+import { Stack, Text, Paper, Group, ActionIcon, ScrollArea, Tree, type TreeNodeData, Divider, Tooltip, Button } from '@mantine/core';
+import { IconFolder, IconFile, IconChevronRight, IconPlus, IconEye, IconWorld } from '@tabler/icons-react';
 import type { Node, Edge } from '@xyflow/react';
 
 interface QuestItem {
@@ -16,6 +16,7 @@ interface QuestHierarchyPanelProps {
   currentQuestId?: string;
   onQuestSwitch?: (questId: string) => void;
   onAddNode?: () => void;
+  onShowGlobalView?: () => void;
 }
 
 export const QuestHierarchyPanel = ({ 
@@ -26,6 +27,7 @@ export const QuestHierarchyPanel = ({
   currentQuestId,
   onQuestSwitch,
   onAddNode,
+  onShowGlobalView
 }: QuestHierarchyPanelProps) => {
   // Build tree structure from nodes and edges
   const buildTree = (): TreeNodeData[] => {
@@ -129,7 +131,21 @@ export const QuestHierarchyPanel = ({
           <>
             <Divider my="md" />
             <Stack gap="xs">
-              <Text size="xs" fw={600} c="dimmed">Quest Collection ({questCollection.length})</Text>
+              <Group justify="space-between">
+                <Text size="xs" fw={600} c="dimmed">Quest Collection ({questCollection.length})</Text>
+                {onShowGlobalView && (
+                  <Tooltip label="Global View">
+                    <ActionIcon 
+                      size="sm" 
+                      variant="subtle" 
+                      color="blue"
+                      onClick={onShowGlobalView}
+                    >
+                      <IconWorld size={14} />
+                    </ActionIcon>
+                  </Tooltip>
+                )}
+              </Group>
               {questCollection.map((quest) => (
                 <Paper 
                   key={quest.id} 

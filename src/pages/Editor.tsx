@@ -27,6 +27,7 @@ import { nodeTypes } from '../components/GraphEditor';
 import { NodePalette } from '../components/GraphEditor/NodePalette';
 import { QuestHierarchyPanel } from '../components/GraphEditor/QuestHierarchyPanel';
 import { NodePropertiesModal } from '../components/GraphEditor/NodePropertiesModal';
+import { GlobalQuestView } from '../components/GraphEditor/GlobalQuestView';
 import { FileMenu } from '../components/GraphEditor/FileMenu';
 import { QuestNameOverlay } from '../components/GraphEditor/QuestNameOverlay';
 import { QuestMetadataEditor } from '../components/QuestMetadataEditor';
@@ -73,6 +74,7 @@ const EditorContent = () => {
   const [saving, setSaving] = useState(false);
   const [metadataEditorOpened, setMetadataEditorOpened] = useState(false);
   const [propertiesModalOpened, setPropertiesModalOpened] = useState(false);
+  const [globalViewOpened, setGlobalViewOpened] = useState(false);
   const [initialState, setInitialState] = useState<string>('');
   const [justSwitchedQuest, setJustSwitchedQuest] = useState(false);
   
@@ -731,8 +733,17 @@ const EditorContent = () => {
           currentQuestId={currentQuestId}
           onQuestSwitch={handleQuestSwitch}
           onAddNode={handleAddNode}
+          onShowGlobalView={() => setGlobalViewOpened(true)}
         />
       </AppShell.Aside>
+
+      <GlobalQuestView 
+        opened={globalViewOpened}
+        onClose={() => setGlobalViewOpened(false)}
+        quests={questCollection}
+        currentQuestId={currentQuestId}
+        onSelectQuest={handleQuestSwitch}
+      />
 
       <QuestMetadataEditor
         opened={metadataEditorOpened}

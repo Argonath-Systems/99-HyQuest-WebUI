@@ -264,13 +264,13 @@ export const mockApiClient = {
     await new Promise(resolve => setTimeout(resolve, 400));
     
     // Return mock analytics data
-    const analytics: any = {
-      questId,
-      completionRate: 0.65 + Math.random() * 0.3,
-      averageDuration: Math.floor(Math.random() * 3600) + 600,
+    return { 
+      data: {
+        questId,
+        completionRate: 0.65 + Math.random() * 0.3,
+        averageDuration: Math.floor(Math.random() * 3600) + 600
+      } 
     };
-    
-    return { data: analytics };
   },
 
   // Versions
