@@ -92,14 +92,6 @@ const EditorContent = () => {
   // Validate quest
   const validation = validateQuest(nodes, edges);
 
-  useEffect(() => {
-    if (questId && questId !== 'new') {
-      loadQuest();
-    } else {
-      initializeNewQuest();
-    }
-  }, [questId, loadQuest, initializeNewQuest]);
-
   const loadQuest = useCallback(async () => {
     try {
       setLoading(true);
@@ -260,6 +252,15 @@ const EditorContent = () => {
     
     setLoading(false);
   }, [resetHistory]);
+
+  // Load quest on mount or when questId changes
+  useEffect(() => {
+    if (questId && questId !== 'new') {
+      loadQuest();
+    } else {
+      initializeNewQuest();
+    }
+  }, [questId, loadQuest, initializeNewQuest]);
 
   const onNodesChange = useCallback(
     (changes: NodeChange[]) => {
