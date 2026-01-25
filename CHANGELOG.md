@@ -1,0 +1,157 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Added
+- Quest Simulator for interactive quest flow testing
+- Quest line graph editor with visual node connections
+- Input/output ports on quest nodes for better visual representation
+- Hierarchical quest organization with collapsible quest line sections
+- Uncategorized quests section for better organization
+- Comprehensive documentation (USAGE.md, API_INTEGRATION.md)
+- Docker deployment support with multi-stage builds
+- GitHub Actions CI/CD workflows
+- Justfile for task automation
+
+### Changed
+- Improved quest hierarchy panel with expandable/collapsible sections
+- Fixed zoom levels in quest line editor for better usability
+- Quest titles now truncate with tooltips to prevent overflow
+
+### Fixed
+- Removed unsaved changes popup for seamless quest switching
+- Fixed TypeScript type errors in simulator and graph editor
+- Cleaned up unused code and imports
+- Fixed ReactNode type mismatches
+
+## [0.1.0] - 2026-01-25
+
+### Added
+- Initial release of HyQuestUI
+- Visual quest designer with node-based editor
+- Quest node types: questRoot, stage, objective, condition, reward
+- JSON export/import functionality
+- Example quest templates
+- React + TypeScript + Vite setup
+- Mantine UI component library integration
+- ReactFlow for graph visualization
+
+### Features
+- Create and edit quests visually
+- Export quests as JSON for Hytale mod integration
+- Import existing quest JSON files
+- Quest metadata management
+- Node position persistence
+
+---
+
+## How to Update CHANGELOG
+
+This project follows [Conventional Commits](https://www.conventionalcommits.org/) for automatic changelog generation.
+
+### Manual Update
+
+When making changes, update the `[Unreleased]` section:
+
+```markdown
+## [Unreleased]
+
+### Added
+- New feature description
+
+### Changed
+- Modified feature description
+
+### Deprecated
+- Soon-to-be removed feature
+
+### Removed
+- Removed feature description
+
+### Fixed
+- Bug fix description
+
+### Security
+- Security vulnerability fix
+```
+
+### Automated Generation
+
+Use the provided script to generate changelog from git commits:
+
+```bash
+# Generate changelog from conventional commits
+just changelog
+
+# Or manually:
+npm install -g conventional-changelog-cli
+conventional-changelog -p angular -i CHANGELOG.md -s
+```
+
+### Commit Message Format
+
+Follow this format for automatic changelog generation:
+
+```
+<type>(<scope>): <subject>
+
+<body>
+
+<footer>
+```
+
+**Types:**
+- `feat`: New feature (minor version bump)
+- `fix`: Bug fix (patch version bump)
+- `docs`: Documentation only
+- `style`: Code style changes (formatting, etc.)
+- `refactor`: Code refactoring
+- `perf`: Performance improvements
+- `test`: Adding or updating tests
+- `chore`: Maintenance tasks
+- `ci`: CI/CD changes
+- `build`: Build system changes
+
+**Examples:**
+
+```bash
+# Feature
+git commit -m "feat: add quest validation system"
+git commit -m "feat(editor): add undo/redo functionality"
+
+# Bug fix
+git commit -m "fix: correct edge connection logic"
+git commit -m "fix(simulator): resolve state transition issue"
+
+# Breaking change (major version bump)
+git commit -m "feat!: redesign quest JSON schema
+
+BREAKING CHANGE: Quest format changed from v1 to v2"
+```
+
+### Release Process
+
+1. Update version in `package.json`
+2. Run changelog generator: `just changelog`
+3. Review and edit CHANGELOG.md
+4. Commit: `git commit -m "chore: release v1.1.0"`
+5. Tag: `git tag -a v1.1.0 -m "Release v1.1.0"`
+6. Push: `git push --follow-tags`
+
+---
+
+## Version History
+
+| Version | Date | Description |
+|---------|------|-------------|
+| 0.1.0 | 2026-01-25 | Initial release |
+
+---
+
+[Unreleased]: https://github.com/your-org/HyQuestUI/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/your-org/HyQuestUI/releases/tag/v0.1.0
