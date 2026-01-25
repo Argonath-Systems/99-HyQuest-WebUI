@@ -10,6 +10,7 @@ on:
 permissions:
   contents: read
   packages: write
+  security-events: write
 
 env:
   NODE_VERSION: '22.12.0'
