@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback, useRef, type DragEvent } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { AppShell, Group, Button, Title, Loader, Center, Tooltip, ActionIcon } from '@mantine/core';
-import { IconDeviceFloppy, IconPlayerPlay, IconArrowLeft, IconArrowBackUp, IconArrowForwardUp, IconSettings } from '@tabler/icons-react';
+import { IconDeviceFloppy, IconPlayerPlay, IconArrowLeft, IconArrowBackUp, IconArrowForwardUp, IconSettings, IconDownload, IconUpload } from '@tabler/icons-react';
 import {
   ReactFlow,
   Background,
@@ -29,8 +29,8 @@ import { QuestMetadataEditor } from '../components/QuestMetadataEditor';
 import { useHistoryState } from '../hooks/useHistoryState';
 import { useUnsavedChanges } from '../hooks/useUnsavedChanges';
 
-let nodeId = 0;
-const getNodeId = () => `node_${nodeId++}`;
+// Use timestamp + random for unique IDs that persist across hot reloads
+const getNodeId = () => `node_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
 
 interface GraphState {
   nodes: Node[];
@@ -248,6 +248,75 @@ const EditorContent = () => {
     setSelectedNode(null);
   }, [setGraphState]);
 
+  const handleExport = useCallback(() => {
+    const exportData = {
+      version: '1.0',
+      quest: {
+        metadata: quest?.metadata || {},
+        nodes,
+        edges,
+      },
+      exportedAt: new Date().toISOString(),
+    };
+    
+    const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `quest_${quest?.id || 'untitled'}_${Date.now()}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    
+    notifications.show({
+      title: 'Export Successful',
+      message: 'Quest exported to JSON file',
+      color: 'green',
+    });
+  }, [nodes, edges, quest]);
+
+  const handleImport = useCallback(() => {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'application/json';
+    input.onchange = async (e: any) => {
+      const file = e.target?.files?.[0];
+      if (!file) return;
+      
+      try {
+        const text = await file.text();
+        const importData = JSON.parse(text);
+        
+        if (importData.quest) {
+          setGraphState({
+            nodes: importData.quest.nodes || [],
+            edges: importData.quest.edges || [],
+          });
+          
+          if (importData.quest.metadata && quest) {
+            setQuest({ ...quest, metadata: importData.quest.metadata });
+          }
+          
+          notifications.show({
+            title: 'Import Successful',
+            message: 'Quest loaded from file',
+            color: 'green',
+          });
+        } else {
+          throw new Error('Invalid quest file format');
+        }
+      } catch (error) {
+        notifications.show({
+          title: 'Import Failed',
+          message: 'Could not load quest file',
+          color: 'red',
+        });
+      }
+    };
+    input.click();
+  }, [quest, setGraphState]);
+
   const handleSave = async () => {
     if (!quest) return;
 
@@ -366,6 +435,26 @@ const EditorContent = () => {
                 onClick={() => setMetadataEditorOpened(true)}
               >
                 <IconSettings size={18} />
+              </ActionIcon>
+            </Tooltip>
+            <Tooltip label="Export Quest">
+              <ActionIcon
+                variant="subtle"
+                color="blue"
+                size="lg"
+                onClick={handleExport}
+              >
+                <IconDownload size={18} />
+              </ActionIcon>
+            </Tooltip>
+            <Tooltip label="Import Quest">
+              <ActionIcon
+                variant="subtle"
+                color="violet"
+                size="lg"
+                onClick={handleImport}
+              >
+                <IconUpload size={18} />
               </ActionIcon>
             </Tooltip>
             <Button

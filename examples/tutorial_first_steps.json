@@ -1,0 +1,143 @@
+{
+  "version": "1.0",
+  "quest": {
+    "metadata": {
+      "id": "tutorial_first_steps",
+      "title": "First Steps",
+      "description": "Learn the basics of questing by helping the village elder.",
+      "type": "STATIC",
+      "difficulty": "EASY",
+      "estimatedDuration": 10,
+      "tags": ["tutorial", "beginner"]
+    },
+    "nodes": [
+      {
+        "id": "root",
+        "type": "questRoot",
+        "position": { "x": 100, "y": 200 },
+        "data": {
+          "label": "Quest Start",
+          "config": {}
+        }
+      },
+      {
+        "id": "dialog_start",
+        "type": "dialog",
+        "position": { "x": 350, "y": 200 },
+        "data": {
+          "label": "Meet Village Elder",
+          "config": {
+            "npc": "elder_marcus",
+            "text": "Welcome, traveler! Our village needs help. Can you assist us?",
+            "choices": [
+              {
+                "text": "Of course! What do you need?",
+                "next": "accept"
+              },
+              {
+                "text": "Maybe later.",
+                "next": "decline"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "stage_gather",
+        "type": "stage",
+        "position": { "x": 600, "y": 120 },
+        "data": {
+          "label": "Gather Resources",
+          "config": {
+            "description": "Collect materials from around the village"
+          }
+        }
+      },
+      {
+        "id": "obj_wood",
+        "type": "objective",
+        "position": { "x": 850, "y": 80 },
+        "data": {
+          "label": "Collect Wood",
+          "config": {
+            "type": "gather",
+            "target": "oak_wood",
+            "count": 5
+          }
+        }
+      },
+      {
+        "id": "obj_stone",
+        "type": "objective",
+        "position": { "x": 850, "y": 180 },
+        "data": {
+          "label": "Collect Stone",
+          "config": {
+            "type": "gather",
+            "target": "stone",
+            "count": 3
+          }
+        }
+      },
+      {
+        "id": "stage_return",
+        "type": "stage",
+        "position": { "x": 1100, "y": 130 },
+        "data": {
+          "label": "Return to Elder",
+          "config": {}
+        }
+      },
+      {
+        "id": "dialog_complete",
+        "type": "dialog",
+        "position": { "x": 1350, "y": 130 },
+        "data": {
+          "label": "Report Success",
+          "config": {
+            "npc": "elder_marcus",
+            "text": "Excellent work! You're a natural. Here's your reward.",
+            "soundId": "quest_complete_01"
+          }
+        }
+      },
+      {
+        "id": "reward_final",
+        "type": "reward",
+        "position": { "x": 1600, "y": 130 },
+        "data": {
+          "label": "Quest Rewards",
+          "config": {
+            "items": [
+              { "id": "gold_coin", "count": 10 },
+              { "id": "beginners_sword", "count": 1 }
+            ],
+            "experience": 100
+          }
+        }
+      },
+      {
+        "id": "comment_tutorial",
+        "type": "comment",
+        "position": { "x": 100, "y": 50 },
+        "data": {
+          "label": "Tutorial Comment",
+          "config": {
+            "text": "This is a simple linear quest.\nPlayer talks to NPC → Gathers items → Returns for reward.\nPerfect for tutorial/onboarding."
+          }
+        }
+      }
+    ],
+    "edges": [
+      { "id": "e_root_dialog", "source": "root", "target": "dialog_start", "type": "smoothstep" },
+      { "id": "e_dialog_stage", "source": "dialog_start", "target": "stage_gather", "type": "smoothstep", "label": "Accept" },
+      { "id": "e_stage_wood", "source": "stage_gather", "target": "obj_wood", "type": "smoothstep" },
+      { "id": "e_stage_stone", "source": "stage_gather", "target": "obj_stone", "type": "smoothstep" },
+      { "id": "e_wood_return", "source": "obj_wood", "target": "stage_return", "type": "smoothstep" },
+      { "id": "e_stone_return", "source": "obj_stone", "target": "stage_return", "type": "smoothstep" },
+      { "id": "e_return_dialog", "source": "stage_return", "target": "dialog_complete", "type": "smoothstep" },
+      { "id": "e_dialog_reward", "source": "dialog_complete", "target": "reward_final", "type": "smoothstep" }
+    ]
+  },
+  "exportedAt": "2026-01-25T00:00:00.000Z"
+}

@@ -5,6 +5,7 @@ import { RewardNode } from './RewardNode';
 import { ConditionNode } from './ConditionNode';
 import { TriggerNode } from './TriggerNode';
 import { DialogNode } from './DialogNode';
+import { CommentNode } from './CommentNode';
 
 // Re-export for consumers
 export {
@@ -15,6 +16,7 @@ export {
   ConditionNode,
   TriggerNode,
   DialogNode,
+  CommentNode,
 };
 
 // Node type mapping for React Flow
@@ -26,4 +28,5 @@ export const nodeTypes = {
   condition: ConditionNode,
   trigger: TriggerNode,
   dialog: DialogNode,
+  comment: CommentNode,
 };

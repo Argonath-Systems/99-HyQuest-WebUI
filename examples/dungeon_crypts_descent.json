@@ -1,0 +1,214 @@
+{
+  "version": "1.0",
+  "quest": {
+    "metadata": {
+      "id": "dungeon_crypts_descent",
+      "title": "The Crypt's Descent",
+      "description": "Explore the ancient crypts and defeat the Skeleton Lord.",
+      "type": "STATIC",
+      "difficulty": "HARD",
+      "estimatedDuration": 45,
+      "tags": ["dungeon", "boss", "group"],
+      "minPartySize": 3,
+      "recommendedLevel": 25
+    },
+    "nodes": [
+      {
+        "id": "root",
+        "type": "questRoot",
+        "position": { "x": 80, "y": 300 },
+        "data": { "label": "Dungeon Quest Start", "config": {} }
+      },
+      {
+        "id": "party_check",
+        "type": "party",
+        "position": { "x": 280, "y": 300 },
+        "data": {
+          "label": "Form Party",
+          "config": {
+            "minSize": 3,
+            "maxSize": 5,
+            "requirement": "All members must be level 25+"
+          }
+        }
+      },
+      {
+        "id": "dialog_entrance",
+        "type": "dialog",
+        "position": { "x": 480, "y": 300 },
+        "data": {
+          "label": "Crypt Keeper",
+          "config": {
+            "npc": "crypt_keeper_old",
+            "text": "The crypts below are cursed. Turn back while you can!",
+            "soundId": "keeper_warning",
+            "choices": [
+              { "text": "We're prepared. Open the gates.", "next": "enter" },
+              { "text": "We need more time.", "next": "decline" }
+            ]
+          }
+        }
+      },
+      {
+        "id": "stage_level1",
+        "type": "stage",
+        "position": { "x": 700, "y": 200 },
+        "data": {
+          "label": "Level 1: Entrance Hall",
+          "config": {}
+        }
+      },
+      {
+        "id": "combat_skeletons1",
+        "type": "combat",
+        "position": { "x": 900, "y": 150 },
+        "data": {
+          "label": "Clear Skeletons",
+          "config": {
+            "target": "skeleton_warrior",
+            "count": 15
+          }
+        }
+      },
+      {
+        "id": "trigger_trap1",
+        "type": "trigger",
+        "position": { "x": 900, "y": 250 },
+        "data": {
+          "label": "Avoid Arrow Traps",
+          "config": {
+            "event": "activate_trap_room_1",
+            "onSuccess": "Continue",
+            "onFailure": "Party takes damage"
+          }
+        }
+      },
+      {
+        "id": "stage_level2",
+        "type": "stage",
+        "position": { "x": 1120, "y": 200 },
+        "data": {
+          "label": "Level 2: Catacombs",
+          "config": {}
+        }
+      },
+      {
+        "id": "objective_keys",
+        "type": "objective",
+        "position": { "x": 1320, "y": 150 },
+        "data": {
+          "label": "Collect Crypt Keys",
+          "config": {
+            "type": "gather",
+            "target": "crypt_key",
+            "count": 3,
+            "notes": "Keys dropped by elite undead"
+          }
+        }
+      },
+      {
+        "id": "combat_elites",
+        "type": "combat",
+        "position": { "x": 1320, "y": 250 },
+        "data": {
+          "label": "Defeat Elite Undead",
+          "config": {
+            "target": "undead_champion",
+            "count": 3
+          }
+        }
+      },
+      {
+        "id": "stage_boss",
+        "type": "stage",
+        "position": { "x": 1540, "y": 200 },
+        "data": {
+          "label": "Boss: Skeleton Lord",
+          "config": {}
+        }
+      },
+      {
+        "id": "combat_boss",
+        "type": "combat",
+        "position": { "x": 1740, "y": 200 },
+        "data": {
+          "label": "Defeat Skeleton Lord",
+          "config": {
+            "target": "skeleton_lord_boss",
+            "count": 1,
+            "isBoss": true
+          }
+        }
+      },
+      {
+        "id": "reward_loot",
+        "type": "reward",
+        "position": { "x": 1940, "y": 120 },
+        "data": {
+          "label": "Boss Loot",
+          "config": {
+            "items": [
+              { "id": "lords_crown", "count": 1, "rarity": "epic" },
+              { "id": "cursed_blade", "count": 1, "rarity": "rare" }
+            ],
+            "experience": 5000,
+            "currency": { "gold": 500, "dungeon_tokens": 10 }
+          }
+        }
+      },
+      {
+        "id": "timer_challenge",
+        "type": "timer",
+        "position": { "x": 700, "y": 400 },
+        "data": {
+          "label": "Speed Run Challenge",
+          "config": {
+            "duration": 1800,
+            "bonusReward": "Complete in 30 min for bonus chest"
+          }
+        }
+      },
+      {
+        "id": "reward_speed",
+        "type": "reward",
+        "position": { "x": 1940, "y": 280 },
+        "data": {
+          "label": "Speed Run Bonus",
+          "config": {
+            "items": [{ "id": "mythic_chest", "count": 1 }],
+            "title": "Crypt Speed Runner"
+          }
+        }
+      },
+      {
+        "id": "comment_dungeon",
+        "type": "comment",
+        "position": { "x": 80, "y": 100 },
+        "data": {
+          "label": "Dungeon Design",
+          "config": {
+            "text": "Multi-stage dungeon with:\n- Party requirements\n- Progressive difficulty\n- Boss encounter\n- Optional speed challenge\n- High-value rewards"
+          }
+        }
+      }
+    ],
+    "edges": [
+      { "id": "e1", "source": "root", "target": "party_check" },
+      { "id": "e2", "source": "party_check", "target": "dialog_entrance" },
+      { "id": "e3", "source": "dialog_entrance", "target": "stage_level1" },
+      { "id": "e4", "source": "stage_level1", "target": "combat_skeletons1" },
+      { "id": "e5", "source": "stage_level1", "target": "trigger_trap1" },
+      { "id": "e5b", "source": "stage_level1", "target": "timer_challenge", "style": { "strokeDasharray": "5,5" } },
+      { "id": "e6", "source": "combat_skeletons1", "target": "stage_level2" },
+      { "id": "e7", "source": "trigger_trap1", "target": "stage_level2" },
+      { "id": "e8", "source": "stage_level2", "target": "objective_keys" },
+      { "id": "e9", "source": "stage_level2", "target": "combat_elites" },
+      { "id": "e10", "source": "objective_keys", "target": "stage_boss" },
+      { "id": "e11", "source": "combat_elites", "target": "stage_boss" },
+      { "id": "e12", "source": "stage_boss", "target": "combat_boss" },
+      { "id": "e13", "source": "combat_boss", "target": "reward_loot" },
+      { "id": "e14", "source": "timer_challenge", "target": "reward_speed", "label": "If < 30min" }
+    ]
+  },
+  "exportedAt": "2026-01-25T00:00:00.000Z"
+}
