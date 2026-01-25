@@ -10,6 +10,9 @@ const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   return token ? <>{children}</> : <Navigate to="/login" replace />;
 };
 
+// Get the base path for GitHub Pages
+const basename = import.meta.env.PROD ? '/99-HyQuest-WebUI' : '';
+
 const router = createBrowserRouter([
   {
     path: '/',
@@ -35,7 +38,9 @@ const router = createBrowserRouter([
     path: '*',
     element: <NotFound />,
   },
-]);
+], {
+  basename,
+});
 
 export const Router = () => {
   return <RouterProvider router={router} />;
