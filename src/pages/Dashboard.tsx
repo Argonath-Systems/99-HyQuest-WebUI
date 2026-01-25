@@ -19,7 +19,7 @@ import {
 import { IconSearch, IconPlus, IconEdit, IconTrash } from '@tabler/icons-react';
 import { notifications } from '@mantine/notifications';
 import { apiClient } from '../api/client';
-import { QuestSummary } from '../api/generated';
+import type { QuestSummary } from '../api/generated';
 
 export const Dashboard = () => {
   const navigate = useNavigate();
@@ -38,7 +38,7 @@ export const Dashboard = () => {
     try {
       setLoading(true);
       const response = await apiClient.questsGet(
-        typeFilter || undefined,
+        typeFilter as 'STATIC' | 'TEMPLATE' | 'GENERATED' | undefined,
         undefined,
         undefined,
         search || undefined,
