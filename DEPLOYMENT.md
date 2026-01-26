@@ -103,7 +103,7 @@ In public mode, **any username/password combination works**. The system creates 
 
 You can modify defaults in `.env`:
 ```env
-VITE_DEFAULT_USERNAME=your_username
+VITE_DEFAULT_USERNAME=Argonath-Systems
 VITE_DEFAULT_PASSWORD=your_password
 ```
 
