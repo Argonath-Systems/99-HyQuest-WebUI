@@ -818,12 +818,12 @@ Full JSON schema for validation:
 
 ---
 
-## Lord of the Tales Specific Integration
+## Argonath Systems Specific Integration
 
 ### Quest Framework Integration
 
 ```java
-// Integration with Lord of the Tales Quest Framework (SF-11)
+// Integration with Argonath Systems Quest Framework (SF-11)
 import com.argonath.framework.quest.QuestFramework;
 import com.argonath.framework.event.EventBus;
 
@@ -857,4 +857,4 @@ public class LottQuestAdapter {
 For more information:
 - [Usage Guide](./USAGE.md)
 - [Deployment Guide](./DEPLOYMENT.md)
-- [Lord of the Tales Documentation](../LordOfTheTales/docs/)
+- [Argonath Systems Documentation](../LordOfTheTales/docs/)
