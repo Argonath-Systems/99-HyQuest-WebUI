@@ -421,3 +421,136 @@ describe('validateQuest', () => {
     });
   });
 });
+
+describe('detectCycles (standalone)', () => {
+  it('should return hasCycle false for acyclic graph', () => {
+    const nodes: Node[] = [
+      createNode('a', 'stage'),
+      createNode('b', 'objective'),
+      createNode('c', 'reward')
+    ];
+    const edges: Edge[] = [
+      createEdge('a', 'b'),
+      createEdge('b', 'c')
+    ];
+    
+    const result = detectCycles(nodes, edges);
+    
+    expect(result.hasCycle).toBe(false);
+    expect(result.cycleNodes).toHaveLength(0);
+    expect(result.cyclePath).toHaveLength(0);
+  });
+
+  it('should return cycle info for cyclic graph', () => {
+    const nodes: Node[] = [
+      createNode('a', 'stage'),
+      createNode('b', 'objective'),
+      createNode('c', 'condition')
+    ];
+    const edges: Edge[] = [
+      createEdge('a', 'b'),
+      createEdge('b', 'c'),
+      createEdge('c', 'a') // Cycle
+    ];
+    
+    const result = detectCycles(nodes, edges);
+    
+    expect(result.hasCycle).toBe(true);
+    expect(result.cycleNodes.length).toBeGreaterThan(0);
+    expect(result.cyclePath.length).toBeGreaterThan(0);
+  });
+
+  it('should detect self-loops', () => {
+    const nodes: Node[] = [
+      createNode('a', 'stage')
+    ];
+    const edges: Edge[] = [
+      createEdge('a', 'a') // Self-loop
+    ];
+    
+    const result = detectCycles(nodes, edges);
+    
+    expect(result.hasCycle).toBe(true);
+  });
+
+  it('should handle disconnected components', () => {
+    const nodes: Node[] = [
+      createNode('a', 'stage'),
+      createNode('b', 'objective'),
+      createNode('c', 'stage'),
+      createNode('d', 'objective')
+    ];
+    const edges: Edge[] = [
+      createEdge('a', 'b'),
+      createEdge('c', 'd'),
+      createEdge('d', 'c') // Cycle in second component
+    ];
+    
+    const result = detectCycles(nodes, edges);
+    
+    expect(result.hasCycle).toBe(true);
+  });
+});
+
+describe('validateConnections (standalone)', () => {
+  it('should return empty array for valid connections', () => {
+    const nodes: Node[] = [
+      createNode('root', 'questRoot'),
+      createNode('obj', 'objective'),
+      createNode('success', 'questSuccess')
+    ];
+    const edges: Edge[] = [
+      createEdge('root', 'obj'),
+      createEdge('obj', 'success')
+    ];
+    
+    const errors = validateConnections(nodes, edges);
+    
+    expect(errors).toHaveLength(0);
+  });
+
+  it('should detect incoming connections to questRoot', () => {
+    const nodes: Node[] = [
+      createNode('root', 'questRoot'),
+      createNode('obj', 'objective')
+    ];
+    const edges: Edge[] = [
+      createEdge('obj', 'root') // Invalid
+    ];
+    
+    const errors = validateConnections(nodes, edges);
+    
+    expect(errors.length).toBeGreaterThan(0);
+    expect(errors.some(e => e.includes('Quest Root cannot have incoming'))).toBe(true);
+  });
+
+  it('should detect outgoing connections from questSuccess', () => {
+    const nodes: Node[] = [
+      createNode('success', 'questSuccess'),
+      createNode('obj', 'objective')
+    ];
+    const edges: Edge[] = [
+      createEdge('success', 'obj') // Invalid
+    ];
+    
+    const errors = validateConnections(nodes, edges);
+    
+    expect(errors.length).toBeGreaterThan(0);
+    expect(errors.some(e => e.includes('cannot have outgoing connections'))).toBe(true);
+  });
+
+  it('should detect outgoing connections from questFailure', () => {
+    const nodes: Node[] = [
+      createNode('failure', 'questFailure'),
+      createNode('obj', 'objective')
+    ];
+    const edges: Edge[] = [
+      createEdge('failure', 'obj') // Invalid
+    ];
+    
+    const errors = validateConnections(nodes, edges);
+    
+    expect(errors.length).toBeGreaterThan(0);
+    expect(errors.some(e => e.includes('cannot have outgoing connections'))).toBe(true);
+  });
+});

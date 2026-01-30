@@ -8,9 +8,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.2.0] - 2026-01-30
 
 ### Added
-- **Testing Framework**: Vitest with 43 unit tests for utilities
-  - `questValidation.test.ts` - 14 tests for quest graph validation
+- **Testing Framework**: Vitest with 58 unit tests for utilities
+  - `questValidation.test.ts` - 29 tests for quest graph validation (cycle detection, connection validation)
   - `questConverters.test.ts` - 29 tests for format conversion
+- **Cycle Detection**: Graph cycle detection prevents infinite loops in quest progression
+  - `detectCycles()` - DFS-based cycle detection with path reconstruction
+  - Error messages include cycle path for easy debugging
+- **Connection Validation**: Node connection rules enforcement
+  - `validateConnections()` - Validates allowed source/target node types
+  - Prevents invalid connections (e.g., incoming to questRoot, outgoing from terminal nodes)
 - **Quest Format Converters**: Full implementation for import functionality
   - `convertCustomNPCsQuest()` - Converts CustomNPCs mod format
   - `convertBetterQuestingQuest()` - Converts BetterQuesting mod format
@@ -29,6 +35,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Package version updated to 0.2.0
 - Updated README.md with comprehensive documentation
 - Test configuration excludes test files from production build
+- `validateQuest()` now returns errors for cycles and invalid connections
 
 ### Fixed
 - BetterQuesting converter now properly handles nested `properties.betterquesting` structure

@@ -12,10 +12,10 @@
 
 `99-HyQuest-WebUI` is a **React + TypeScript** visual quest designer frontend that provides a browser-based node graph editor for creating Hytale quests. The module is well-implemented with approximately **101 TypeScript files**, a comprehensive OpenAPI 3.0 client generated from `swagger.yaml`, and support for dual-mode deployment (public mock API / private server integration). The codebase is **build-passing** (npm run build ✅), **lint-passing** (ESLint ✅), and follows modern React patterns.
 
-**Current State**: ✅ ~95% Complete  
+**Current State**: ✅ ~97% Complete  
 **Build Status**: ✅ BUILD SUCCESS (code-split bundles)  
 **Lint Status**: ✅ NO ERRORS  
-**Test Status**: ✅ 43 TESTS PASSING (questValidation, questConverters)
+**Test Status**: ✅ 58 TESTS PASSING (questValidation, questConverters, cycle detection)
 
 ---
 
@@ -78,12 +78,12 @@
 
 ### Missing Implementations (Spec Not Implemented)
 
-| Spec ID | Requirement | Gap Description | Priority |
-|---------|-------------|-----------------|----------|
-| SF-QUEST-021 | Backend Integration | Real server integration untested | 🟡 MEDIUM |
-| SF-QUEST-021 | Connection Validation | "Add node connection validation (e.g. no cycles)" per REQUIREMENTS.md | 🟡 MEDIUM |
-| SF-QUEST-021 | Advanced Properties | "More granular config for complex conditions" per REQUIREMENTS.md | 🟢 LOW |
-| SF-QUEST-021 | Test Mode Execution | "Implement the 'Test' button to simulate" - partially complete | 🟢 LOW |
+| Spec ID | Requirement | Gap Description | Priority | Status |
+|---------|-------------|-----------------|----------|--------|
+| SF-QUEST-021 | Backend Integration | Real server integration untested | 🟡 MEDIUM | ⏳ PENDING |
+| SF-QUEST-021 | Connection Validation | Cycle detection + connection rules | 🟡 MEDIUM | ✅ DONE |
+| SF-QUEST-021 | Advanced Properties | "More granular config for complex conditions" per REQUIREMENTS.md | 🟢 LOW | ⏳ PENDING |
+| SF-QUEST-021 | Test Mode Execution | "Implement the 'Test' button to simulate" - partially complete | 🟢 LOW | ⏳ PARTIAL |
 
 ---
 
@@ -152,11 +152,11 @@ The companion in-game quest designer (`07-tools-quest-designer` HyUI mode per SF
 | P3-001 | Configure manual chunks for code-splitting | `vite.config.ts` | 0.5 days | ✅ DONE |
 | P3-002 | Lazy-load heavy components (ReactFlow) | `src/pages/Editor.tsx` | 0.5 days | ⏳ PENDING |
 
-### Phase 4: Feature Completion [2 days] ⏳ PENDING
+### Phase 4: Feature Completion [2 days] ✅ PARTIAL
 
 | Task ID | Description | Files | Effort | Status |
 |---------|-------------|-------|--------|--------|
-| P4-001 | Add cycle detection validation | `questValidation.ts` | 0.5 days | ⏳ PENDING |
+| P4-001 | Add cycle detection validation | `questValidation.ts` | 0.5 days | ✅ DONE |
 | P4-002 | Extract Editor.tsx into smaller modules | `src/pages/Editor.tsx` | 1 day | ⏳ PENDING |
 | P4-003 | Add E2E tests with Playwright | `e2e/` | 0.5 days | ⏳ PENDING |
 

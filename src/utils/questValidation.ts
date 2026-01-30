@@ -140,12 +140,14 @@ export function detectCycles(nodes: Node[], edges: Edge[]): CycleInfo {
       if (dfs(node.id)) {
         // Reconstruct cycle path
         const cyclePath: string[] = [];
-        let current = cycleEnd;
-        while (current !== cycleStart) {
-          cyclePath.push(current!);
-          current = parent.get(current!) || null;
+        let current: string | null = cycleEnd;
+        while (current !== null && current !== cycleStart) {
+          cyclePath.push(current);
+          current = parent.get(current) ?? null;
         }
-        cyclePath.push(cycleStart!);
+        if (cycleStart !== null) {
+          cyclePath.push(cycleStart);
+        }
         cyclePath.reverse();
         
         return {
