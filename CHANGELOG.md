@@ -5,6 +5,55 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.0] - 2026-01-30
+
+### Added
+- **Component Tests**: 49 new component tests using Vitest + React Testing Library
+  - `EditorToolbar.test.tsx` - 16 tests for toolbar rendering, state, and callbacks
+  - `ConditionBuilder.test.tsx` - 22 tests for condition builder UI and serialization
+  - `NodePalette.test.tsx` - 11 tests for node palette categories and drag-drop
+- **Lazy Loading**: React.lazy() for Editor page reducing initial bundle size
+  - Initial bundle now 4.25KB (was 105KB)
+  - Editor chunk loaded on demand (103KB)
+  - Loading spinner displayed during lazy load
+- **E2E Testing with Playwright**: Comprehensive browser-based tests
+  - `e2e/editor.spec.ts` - 20+ tests for critical user flows
+  - Tests: page loading, node palette, toolbar actions, node interactions
+  - Playwright configuration with Chromium support
+  - npm scripts: `test:e2e`, `test:e2e:ui`, `test:e2e:headed`
+- **Backend Integration Tests**: API contract verification
+  - `src/test/integration.test.ts` - Schema validation tests
+  - Tests Auth, Quests, Resources, and Quest Lines APIs
+  - Skipped by default (requires running backend)
+  - Run with: `INTEGRATION=true npm test`
+
+### Changed
+- Router now uses Suspense boundary with loading fallback
+- Total test count: 112 passing + 11 skipped (integration)
+- Package version updated to 0.4.0
+
+## [0.3.0] - 2026-01-30
+
+### Added
+- **Editor Refactoring**: Extracted hooks and components for better maintainability
+  - `useQuestGraph.ts` - Graph state management, node/edge operations (~250 lines)
+  - `useFileOperations.ts` - Import/export/new quest logic (~240 lines)
+  - `EditorToolbar.tsx` - Extracted header toolbar component (~140 lines)
+  - `src/hooks/index.ts` - Barrel export for all hooks
+- **Advanced Condition Builder**: Complex condition expressions for condition nodes
+  - `ConditionBuilder.tsx` - Interactive condition expression builder (~500 lines)
+  - Nested condition groups with AND/OR operators
+  - 11 condition types: level, item, quest_completed, quest_active, quest_failed, flag, reputation, stat, time, location, party_size
+  - Comparison operators: ==, !=, >, <, >=, <=
+  - Up to 3 levels of nesting depth
+  - Human-readable condition string generator
+  - Simple/Advanced mode toggle in condition node properties
+
+### Changed
+- NodePropertiesModal now supports advanced condition builder mode
+- Condition node now has expanded type options (reputation, stat, party_size)
+- Hooks barrel export for cleaner imports
+
 ## [0.2.0] - 2026-01-30
 
 ### Added

@@ -1,8 +1,9 @@
-import { Modal, Stack, TextInput, Button, Group, JsonInput, Textarea, NumberInput, Select, Switch, Tabs, ActionIcon, Divider, Loader, Text } from '@mantine/core';
+import { Modal, Stack, TextInput, Button, Group, JsonInput, Textarea, NumberInput, Select, Switch, Tabs, ActionIcon, Divider, Loader, Text, SegmentedControl } from '@mantine/core';
 import { useState, useEffect } from 'react';
 import { IconTrash, IconPlus } from '@tabler/icons-react';
 import type { Node } from '@xyflow/react';
 import { apiClient } from '../../api/client';
+import { ConditionBuilder, createEmptyGroup, deserializeCondition, serializeCondition, type ConditionExpression } from './ConditionBuilder';
 
 interface NodePropertiesModalProps {
   opened: boolean;
@@ -24,6 +25,7 @@ export const NodePropertiesModal = ({
   const [viewMode, setViewMode] = useState<'form' | 'json'>('form');
   const [resources, setResources] = useState<{value: string, label: string}[]>([]);
   const [loadingResources, setLoadingResources] = useState(false);
+  const [useAdvancedCondition, setUseAdvancedCondition] = useState(false);
   
   // Form fields for different node types
   // Using any to allow flexible property access - values are safely coerced at usage points
@@ -33,9 +35,14 @@ export const NodePropertiesModal = ({
   useEffect(() => {
     if (node) {
       setLabel(String(node.data.label || ''));
-      const nodeConfig = node.data.config || {};
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const nodeConfig = (node.data.config || {}) as Record<string, any>;
       setConfig(JSON.stringify(nodeConfig, null, 2));
       setFormFields(nodeConfig);
+      // Initialize advanced condition mode from stored data
+      setUseAdvancedCondition(
+        nodeConfig.expression !== undefined || nodeConfig.advancedMode === true
+      );
     }
   }, [node]);
 
@@ -256,30 +263,89 @@ export const NodePropertiesModal = ({
         );
       }
 
-      case 'condition':
+      case 'condition': {
+        // Initialize condition expression from stored data or create empty
+        const conditionExpression: ConditionExpression = 
+          formFields.expression 
+            ? deserializeCondition(formFields.expression as Record<string, unknown>)
+            : createEmptyGroup();
+
+        const handleConditionChange = (expression: ConditionExpression) => {
+          const serialized = serializeCondition(expression);
+          updateFormField('expression', serialized);
+          updateFormField('advancedMode', true);
+        };
+
         return (
           <>
-            <Select
-              label="Condition Type"
-              value={formFields.type || ''}
-              onChange={(value) => updateFormField('type', value)}
+            <SegmentedControl
+              value={useAdvancedCondition ? 'advanced' : 'simple'}
+              onChange={(value) => {
+                const isAdvanced = value === 'advanced';
+                setUseAdvancedCondition(isAdvanced);
+                updateFormField('advancedMode', isAdvanced);
+              }}
               data={[
-                { value: 'level', label: 'Player Level' },
-                { value: 'item', label: 'Has Item' },
-                { value: 'quest_completed', label: 'Quest Completed' },
-                { value: 'quest_failed', label: 'Quest Failed' },
-                { value: 'quest_active', label: 'Quest Active' },
-                { value: 'flag', label: 'World Flag' },
+                { value: 'simple', label: 'Simple' },
+                { value: 'advanced', label: 'Advanced' },
               ]}
+              fullWidth
+              mb="md"
             />
-            <TextInput
-              label="Requirement ID"
-              placeholder="Quest ID / Item ID / Flag Name"
-              value={formFields.requirement || ''}
-              onChange={(e) => updateFormField('requirement', e.target.value)}
-            />
+
+            {useAdvancedCondition ? (
+              <ConditionBuilder
+                value={conditionExpression}
+                onChange={handleConditionChange}
+                maxDepth={3}
+              />
+            ) : (
+              <>
+                <Select
+                  label="Condition Type"
+                  value={formFields.type || ''}
+                  onChange={(value) => updateFormField('type', value)}
+                  data={[
+                    { value: 'level', label: 'Player Level' },
+                    { value: 'item', label: 'Has Item' },
+                    { value: 'quest_completed', label: 'Quest Completed' },
+                    { value: 'quest_failed', label: 'Quest Failed' },
+                    { value: 'quest_active', label: 'Quest Active' },
+                    { value: 'flag', label: 'World Flag' },
+                    { value: 'reputation', label: 'Faction Reputation' },
+                    { value: 'stat', label: 'Player Stat' },
+                    { value: 'party_size', label: 'Party Size' },
+                  ]}
+                />
+                <TextInput
+                  label="Requirement ID"
+                  placeholder="Quest ID / Item ID / Flag Name"
+                  value={formFields.requirement || ''}
+                  onChange={(e) => updateFormField('requirement', e.target.value)}
+                />
+                {(formFields.type === 'level' || formFields.type === 'reputation' || formFields.type === 'stat' || formFields.type === 'party_size') && (
+                  <NumberInput
+                    label="Required Value"
+                    placeholder="Minimum value required"
+                    value={formFields.value || 1}
+                    onChange={(value) => updateFormField('value', value)}
+                    min={0}
+                  />
+                )}
+                {formFields.type === 'item' && (
+                  <NumberInput
+                    label="Required Count"
+                    placeholder="Minimum items required"
+                    value={formFields.count || 1}
+                    onChange={(value) => updateFormField('count', value)}
+                    min={1}
+                  />
+                )}
+              </>
+            )}
           </>
         );
+      }
 
       case 'reward':
         return (
