@@ -1,0 +1,223 @@
+{
+  "version": "1.0",
+  "quest": {
+    "metadata": {
+      "id": "npc_dialog_innkeeper",
+      "title": "The Innkeeper's Tale",
+      "description": "Listen to the innkeeper's story and help gather supplies for the inn.",
+      "type": "STATIC",
+      "difficulty": "EASY",
+      "estimatedDuration": 10,
+      "tags": ["dialog", "npc", "story", "inn"]
+    },
+    "nodes": [
+      {
+        "id": "root",
+        "type": "questRoot",
+        "position": { "x": 100, "y": 250 },
+        "data": {
+          "label": "Inn Quest",
+          "config": { "frequency": "ONCE", "cooldown": 0 }
+        }
+      },
+      {
+        "id": "dialog_intro",
+        "type": "dialog",
+        "position": { "x": 350, "y": 250 },
+        "data": {
+          "label": "Meet Innkeeper",
+          "config": {
+            "npc": "innkeeper_barliman",
+            "text": "Ah, a traveler! Welcome to the Prancing Pony. What can I do for you?",
+            "choices": [
+              { "id": "room", "text": "I need a room for the night." },
+              { "id": "drink", "text": "Just an ale, please." },
+              { "id": "work", "text": "Do you have any work available?" },
+              { "id": "story", "text": "Tell me about this place." }
+            ]
+          }
+        }
+      },
+      {
+        "id": "dialog_room",
+        "type": "dialog",
+        "position": { "x": 600, "y": 100 },
+        "data": {
+          "label": "Room Request",
+          "config": {
+            "npc": "innkeeper_barliman",
+            "text": "A room? That'll be 10 silver for the night, meals included. Shall I prepare one?",
+            "choices": [
+              { "id": "yes", "text": "Yes, please." },
+              { "id": "no", "text": "Perhaps later." }
+            ]
+          }
+        }
+      },
+      {
+        "id": "dialog_drink",
+        "type": "dialog",
+        "position": { "x": 600, "y": 200 },
+        "data": {
+          "label": "Order Drink",
+          "config": {
+            "npc": "innkeeper_barliman",
+            "text": "Coming right up! Our ale is famous in these parts. *slides a mug across the bar* That'll be 2 copper.",
+            "choices": [
+              { "id": "pay", "text": "*Pay 2 copper* Thanks!" }
+            ]
+          }
+        }
+      },
+      {
+        "id": "dialog_work",
+        "type": "dialog",
+        "position": { "x": 600, "y": 300 },
+        "data": {
+          "label": "Ask for Work",
+          "config": {
+            "npc": "innkeeper_barliman",
+            "text": "Work? Well, since you mention it... I could use someone to fetch supplies from the market. My usual delivery boy is sick. I'll pay you 20 silver.",
+            "choices": [
+              { "id": "accept", "text": "I'll do it. What do you need?" },
+              { "id": "decline", "text": "Sorry, I'm too busy." }
+            ]
+          }
+        }
+      },
+      {
+        "id": "dialog_story",
+        "type": "dialog",
+        "position": { "x": 600, "y": 400 },
+        "data": {
+          "label": "Inn History",
+          "config": {
+            "npc": "innkeeper_barliman",
+            "text": "The Prancing Pony has stood here for three hundred years! My family has run it for five generations. We've seen kings, wizards, and all manner of folk pass through these doors. Even hobbits, if you can believe it!",
+            "choices": [
+              { "id": "more", "text": "Tell me more about the hobbits." },
+              { "id": "done", "text": "Interesting! Thank you." }
+            ]
+          }
+        }
+      },
+      {
+        "id": "dialog_hobbits",
+        "type": "dialog",
+        "position": { "x": 850, "y": 400 },
+        "data": {
+          "label": "Hobbit Tales",
+          "config": {
+            "npc": "innkeeper_barliman",
+            "text": "Aye, four of them came through years ago. Strange little folk, but polite. One of them vanished right in this very room! Magic, I tell you. Strange days, those were.",
+            "choices": [
+              { "id": "done", "text": "Quite a tale!" }
+            ]
+          }
+        }
+      },
+      {
+        "id": "stage_fetch",
+        "type": "stage",
+        "position": { "x": 850, "y": 300 },
+        "data": {
+          "label": "Fetch Supplies",
+          "config": {
+            "description": "Gather supplies from the market"
+          }
+        }
+      },
+      {
+        "id": "obj_flour",
+        "type": "objective",
+        "position": { "x": 1100, "y": 200 },
+        "data": {
+          "label": "Buy Flour",
+          "config": {
+            "type": "gather",
+            "target": "flour_sack",
+            "count": 3
+          }
+        }
+      },
+      {
+        "id": "obj_ale",
+        "type": "objective",
+        "position": { "x": 1100, "y": 300 },
+        "data": {
+          "label": "Buy Ale Barrels",
+          "config": {
+            "type": "gather",
+            "target": "ale_barrel",
+            "count": 2
+          }
+        }
+      },
+      {
+        "id": "obj_meat",
+        "type": "objective",
+        "position": { "x": 1100, "y": 400 },
+        "data": {
+          "label": "Buy Meat",
+          "config": {
+            "type": "gather",
+            "target": "salted_pork",
+            "count": 5
+          }
+        }
+      },
+      {
+        "id": "dialog_return",
+        "type": "dialog",
+        "position": { "x": 1350, "y": 300 },
+        "data": {
+          "label": "Return to Innkeeper",
+          "config": {
+            "npc": "innkeeper_barliman",
+            "text": "You got everything! Wonderful! Here's your payment as promised. You're welcome here anytime, friend.",
+            "choices": []
+          }
+        }
+      },
+      {
+        "id": "reward",
+        "type": "reward",
+        "position": { "x": 1600, "y": 300 },
+        "data": {
+          "label": "Innkeeper's Payment",
+          "config": {
+            "experience": 50,
+            "gold": 20,
+            "items": ["hot_meal_voucher"]
+          }
+        }
+      },
+      {
+        "id": "success",
+        "type": "questSuccess",
+        "position": { "x": 1850, "y": 300 },
+        "data": {
+          "label": "Quest Complete",
+          "config": {}
+        }
+      }
+    ],
+    "edges": [
+      { "id": "e1", "source": "root", "target": "dialog_intro", "type": "smoothstep" },
+      { "id": "e2", "source": "dialog_intro", "target": "dialog_room", "sourceHandle": "room", "type": "smoothstep" },
+      { "id": "e3", "source": "dialog_intro", "target": "dialog_drink", "sourceHandle": "drink", "type": "smoothstep" },
+      { "id": "e4", "source": "dialog_intro", "target": "dialog_work", "sourceHandle": "work", "type": "smoothstep" },
+      { "id": "e5", "source": "dialog_intro", "target": "dialog_story", "sourceHandle": "story", "type": "smoothstep" },
+      { "id": "e6", "source": "dialog_story", "target": "dialog_hobbits", "sourceHandle": "more", "type": "smoothstep" },
+      { "id": "e7", "source": "dialog_work", "target": "stage_fetch", "sourceHandle": "accept", "type": "smoothstep" },
+      { "id": "e8", "source": "stage_fetch", "target": "obj_flour", "type": "smoothstep" },
+      { "id": "e9", "source": "stage_fetch", "target": "obj_ale", "type": "smoothstep" },
+      { "id": "e10", "source": "stage_fetch", "target": "obj_meat", "type": "smoothstep" },
+      { "id": "e11", "source": "obj_flour", "target": "dialog_return", "type": "smoothstep" },
+      { "id": "e12", "source": "obj_ale", "target": "dialog_return", "type": "smoothstep" },
+      { "id": "e13", "source": "obj_meat", "target": "dialog_return", "type": "smoothstep" },
+      { "id": "e14", "source": "dialog_return", "target": "reward", "type": "smoothstep" },
+      { "id": "e15", "source": "reward", "target": "success", "type": "smoothstep" }
+    ]
+  }
+}

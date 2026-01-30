@@ -1,0 +1,182 @@
+{
+  "version": "1.0",
+  "quest": {
+    "metadata": {
+      "id": "reputation_champion_gondor",
+      "title": "Champion of Gondor",
+      "description": "Prove your worth to the kingdom and rise through the ranks to become a Champion.",
+      "type": "STATIC",
+      "difficulty": "EPIC",
+      "estimatedDuration": 60,
+      "tags": ["reputation", "faction", "epic", "gondor"]
+    },
+    "nodes": [
+      {
+        "id": "root",
+        "type": "questRoot",
+        "position": { "x": 100, "y": 300 },
+        "data": {
+          "label": "Path to Champion",
+          "config": { "frequency": "ONCE", "cooldown": 0 }
+        }
+      },
+      {
+        "id": "condition_rep",
+        "type": "condition",
+        "position": { "x": 350, "y": 300 },
+        "data": {
+          "label": "Reputation Check",
+          "config": {
+            "type": "reputation",
+            "faction": "gondor",
+            "operator": ">=",
+            "value": 1000
+          }
+        }
+      },
+      {
+        "id": "dialog_summons",
+        "type": "dialog",
+        "position": { "x": 600, "y": 200 },
+        "data": {
+          "label": "Royal Summons",
+          "config": {
+            "npc": "royal_herald",
+            "text": "The King has taken notice of your deeds. You are summoned to the throne room.",
+            "choices": [
+              { "id": "accept", "text": "I am honored. I shall come at once." }
+            ]
+          }
+        }
+      },
+      {
+        "id": "dialog_not_ready",
+        "type": "dialog",
+        "position": { "x": 600, "y": 400 },
+        "data": {
+          "label": "Not Yet Worthy",
+          "config": {
+            "npc": "royal_herald",
+            "text": "The King watches all who serve. Continue your service to the realm, and perhaps one day you will be summoned.",
+            "choices": []
+          }
+        }
+      },
+      {
+        "id": "stage_trials",
+        "type": "stage",
+        "position": { "x": 850, "y": 200 },
+        "data": {
+          "label": "The Three Trials",
+          "config": {
+            "description": "Complete the trials to prove your worth"
+          }
+        }
+      },
+      {
+        "id": "obj_trial_wisdom",
+        "type": "objective",
+        "position": { "x": 1100, "y": 100 },
+        "data": {
+          "label": "Trial of Wisdom",
+          "config": {
+            "type": "interact",
+            "target": "ancient_loremaster",
+            "count": 1
+          }
+        }
+      },
+      {
+        "id": "obj_trial_strength",
+        "type": "objective",
+        "position": { "x": 1100, "y": 200 },
+        "data": {
+          "label": "Trial of Strength",
+          "config": {
+            "type": "kill",
+            "target": "arena_champion",
+            "count": 1
+          }
+        }
+      },
+      {
+        "id": "obj_trial_honor",
+        "type": "objective",
+        "position": { "x": 1100, "y": 300 },
+        "data": {
+          "label": "Trial of Honor",
+          "config": {
+            "type": "gather",
+            "target": "sacred_oath_scroll",
+            "count": 1
+          }
+        }
+      },
+      {
+        "id": "dialog_ceremony",
+        "type": "dialog",
+        "position": { "x": 1350, "y": 200 },
+        "data": {
+          "label": "Knighting Ceremony",
+          "config": {
+            "npc": "king_elessar",
+            "text": "You have proven yourself worthy. Kneel, brave warrior. Rise now as a Champion of Gondor!",
+            "soundId": "fanfare_royal",
+            "choices": []
+          }
+        }
+      },
+      {
+        "id": "reputation_gain",
+        "type": "reputation",
+        "position": { "x": 1600, "y": 200 },
+        "data": {
+          "label": "Reputation Reward",
+          "config": {
+            "faction": "gondor",
+            "amount": 2000,
+            "operation": "add"
+          }
+        }
+      },
+      {
+        "id": "reward",
+        "type": "reward",
+        "position": { "x": 1850, "y": 200 },
+        "data": {
+          "label": "Champion's Regalia",
+          "config": {
+            "experience": 2000,
+            "gold": 500,
+            "items": ["champion_sword", "champion_armor", "champion_cloak"],
+            "title": "Champion of Gondor"
+          }
+        }
+      },
+      {
+        "id": "success",
+        "type": "questSuccess",
+        "position": { "x": 2100, "y": 200 },
+        "data": {
+          "label": "Champion Crowned!",
+          "config": {}
+        }
+      }
+    ],
+    "edges": [
+      { "id": "e1", "source": "root", "target": "condition_rep", "type": "smoothstep" },
+      { "id": "e2", "source": "condition_rep", "target": "dialog_summons", "label": "pass", "type": "smoothstep" },
+      { "id": "e3", "source": "condition_rep", "target": "dialog_not_ready", "label": "fail", "type": "smoothstep" },
+      { "id": "e4", "source": "dialog_summons", "target": "stage_trials", "sourceHandle": "accept", "type": "smoothstep" },
+      { "id": "e5", "source": "stage_trials", "target": "obj_trial_wisdom", "type": "smoothstep" },
+      { "id": "e6", "source": "stage_trials", "target": "obj_trial_strength", "type": "smoothstep" },
+      { "id": "e7", "source": "stage_trials", "target": "obj_trial_honor", "type": "smoothstep" },
+      { "id": "e8", "source": "obj_trial_wisdom", "target": "dialog_ceremony", "type": "smoothstep" },
+      { "id": "e9", "source": "obj_trial_strength", "target": "dialog_ceremony", "type": "smoothstep" },
+      { "id": "e10", "source": "obj_trial_honor", "target": "dialog_ceremony", "type": "smoothstep" },
+      { "id": "e11", "source": "dialog_ceremony", "target": "reputation_gain", "type": "smoothstep" },
+      { "id": "e12", "source": "reputation_gain", "target": "reward", "type": "smoothstep" },
+      { "id": "e13", "source": "reward", "target": "success", "type": "smoothstep" }
+    ]
+  }
+}

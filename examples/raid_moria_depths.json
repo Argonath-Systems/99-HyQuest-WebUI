@@ -1,0 +1,199 @@
+{
+  "version": "1.0",
+  "quest": {
+    "metadata": {
+      "id": "raid_moria_depths",
+      "title": "The Depths of Moria",
+      "description": "Venture into the dark depths of Moria with your party to defeat the ancient evil that lurks within.",
+      "type": "STATIC",
+      "difficulty": "LEGENDARY",
+      "estimatedDuration": 120,
+      "minPlayers": 4,
+      "maxPlayers": 8,
+      "tags": ["raid", "party", "dungeon", "legendary", "moria"]
+    },
+    "nodes": [
+      {
+        "id": "root",
+        "type": "questRoot",
+        "position": { "x": 100, "y": 300 },
+        "data": {
+          "label": "Moria Raid",
+          "config": { "frequency": "WEEKLY", "cooldown": 10080, "partyRequired": true }
+        }
+      },
+      {
+        "id": "condition_party",
+        "type": "condition",
+        "position": { "x": 350, "y": 300 },
+        "data": {
+          "label": "Party Check",
+          "config": {
+            "type": "party_size",
+            "operator": ">=",
+            "value": 4
+          }
+        }
+      },
+      {
+        "id": "dialog_gandalf",
+        "type": "dialog",
+        "position": { "x": 600, "y": 200 },
+        "data": {
+          "label": "Gandalf's Warning",
+          "config": {
+            "npc": "gandalf_grey",
+            "text": "The mines are not safe. Ancient evil stirs below. Are you prepared to face the darkness?",
+            "choices": [
+              { "id": "ready", "text": "We are ready. Lead the way." },
+              { "id": "more_info", "text": "What awaits us below?" }
+            ]
+          }
+        }
+      },
+      {
+        "id": "dialog_lore",
+        "type": "dialog",
+        "position": { "x": 850, "y": 350 },
+        "data": {
+          "label": "Moria Lore",
+          "config": {
+            "npc": "gandalf_grey",
+            "text": "The dwarves delved too deep. They awoke something... a Balrog of Morgoth. But there are lesser evils too - orcs, trolls, and worse.",
+            "choices": [
+              { "id": "ready", "text": "We understand. Let us proceed." }
+            ]
+          }
+        }
+      },
+      {
+        "id": "location_entrance",
+        "type": "location",
+        "position": { "x": 1100, "y": 200 },
+        "data": {
+          "label": "Enter Moria",
+          "config": {
+            "x": -500,
+            "y": 32,
+            "z": 1200,
+            "radius": 30,
+            "instanceId": "moria_raid_instance"
+          }
+        }
+      },
+      {
+        "id": "stage_first_hall",
+        "type": "stage",
+        "position": { "x": 1350, "y": 200 },
+        "data": {
+          "label": "The First Hall",
+          "config": {
+            "description": "Clear the entrance hall of orc scouts"
+          }
+        }
+      },
+      {
+        "id": "combat_orcs",
+        "type": "combat",
+        "position": { "x": 1600, "y": 200 },
+        "data": {
+          "label": "Orc Scouts",
+          "config": {
+            "enemies": ["moria_orc", "moria_orc", "moria_orc_captain"],
+            "waveCount": 3
+          }
+        }
+      },
+      {
+        "id": "stage_bridge",
+        "type": "stage",
+        "position": { "x": 1850, "y": 200 },
+        "data": {
+          "label": "Bridge of Khazad-dûm",
+          "config": {
+            "description": "Cross the bridge and face what awaits"
+          }
+        }
+      },
+      {
+        "id": "combat_troll",
+        "type": "combat",
+        "position": { "x": 2100, "y": 100 },
+        "data": {
+          "label": "Cave Troll",
+          "config": {
+            "enemies": ["cave_troll_boss"],
+            "waveCount": 1,
+            "bossHealth": 50000
+          }
+        }
+      },
+      {
+        "id": "combat_balrog",
+        "type": "combat",
+        "position": { "x": 2100, "y": 300 },
+        "data": {
+          "label": "Durin's Bane",
+          "config": {
+            "enemies": ["balrog_durins_bane"],
+            "waveCount": 1,
+            "bossHealth": 200000,
+            "enrageTimer": 600
+          }
+        }
+      },
+      {
+        "id": "dialog_victory",
+        "type": "dialog",
+        "position": { "x": 2350, "y": 200 },
+        "data": {
+          "label": "Victory!",
+          "config": {
+            "npc": "gandalf_grey",
+            "text": "It is done! The Balrog has fallen! Moria may yet be reclaimed. You have done the impossible this day.",
+            "soundId": "raid_victory_fanfare",
+            "choices": []
+          }
+        }
+      },
+      {
+        "id": "reward",
+        "type": "reward",
+        "position": { "x": 2600, "y": 200 },
+        "data": {
+          "label": "Legendary Rewards",
+          "config": {
+            "experience": 10000,
+            "gold": 2000,
+            "items": ["mithril_armor_set", "durin_axe_replica", "balrog_essence"],
+            "achievement": "Balrog Slayer"
+          }
+        }
+      },
+      {
+        "id": "success",
+        "type": "questSuccess",
+        "position": { "x": 2850, "y": 200 },
+        "data": {
+          "label": "Raid Complete!",
+          "config": {}
+        }
+      }
+    ],
+    "edges": [
+      { "id": "e1", "source": "root", "target": "condition_party", "type": "smoothstep" },
+      { "id": "e2", "source": "condition_party", "target": "dialog_gandalf", "label": "pass", "type": "smoothstep" },
+      { "id": "e3", "source": "dialog_gandalf", "target": "location_entrance", "sourceHandle": "ready", "type": "smoothstep" },
+      { "id": "e4", "source": "dialog_gandalf", "target": "dialog_lore", "sourceHandle": "more_info", "type": "smoothstep" },
+      { "id": "e5", "source": "dialog_lore", "target": "location_entrance", "sourceHandle": "ready", "type": "smoothstep" },
+      { "id": "e6", "source": "location_entrance", "target": "stage_first_hall", "type": "smoothstep" },
+      { "id": "e7", "source": "stage_first_hall", "target": "combat_orcs", "type": "smoothstep" },
+      { "id": "e8", "source": "combat_orcs", "target": "stage_bridge", "type": "smoothstep" },
+      { "id": "e9", "source": "stage_bridge", "target": "combat_troll", "type": "smoothstep" },
+      { "id": "e10", "source": "combat_troll", "target": "combat_balrog", "type": "smoothstep" },
+      { "id": "e11", "source": "combat_balrog", "target": "dialog_victory", "type": "smoothstep" },
+      { "id": "e12", "source": "dialog_victory", "target": "reward", "type": "smoothstep" },
+      { "id": "e13", "source": "reward", "target": "success", "type": "smoothstep" }
+    ]
+  }
+}

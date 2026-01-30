@@ -5,6 +5,36 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0] - 2026-01-30
+
+### Added
+- **Testing Framework**: Vitest with 43 unit tests for utilities
+  - `questValidation.test.ts` - 14 tests for quest graph validation
+  - `questConverters.test.ts` - 29 tests for format conversion
+- **Quest Format Converters**: Full implementation for import functionality
+  - `convertCustomNPCsQuest()` - Converts CustomNPCs mod format
+  - `convertBetterQuestingQuest()` - Converts BetterQuesting mod format
+  - `autoConvertQuest()` - Auto-detects and converts external formats
+- **Example Quests**: 5 new example quest templates
+  - `timed_urgent_delivery.json` - Timer-based quest with failure path
+  - `escort_merchant_caravan.json` - Multi-checkpoint escort mission
+  - `reputation_champion_gondor.json` - Reputation-gated epic quest
+  - `raid_moria_depths.json` - Party-based raid with boss encounters
+  - `npc_dialog_innkeeper.json` - Complex dialog tree example
+- **Code Splitting**: Vite manual chunks for optimized bundle loading
+  - vendor-react (279KB), vendor-mantine (295KB), vendor-xyflow (175KB)
+
+### Changed
+- Package name changed from "the-kings-canvas" to "hyquest-webui"
+- Package version updated to 0.2.0
+- Updated README.md with comprehensive documentation
+- Test configuration excludes test files from production build
+
+### Fixed
+- BetterQuesting converter now properly handles nested `properties.betterquesting` structure
+- BetterQuesting converter correctly maps `taskID` to objective types
+- Removed unused `ValidationResult` import in test files
+
 ## [Unreleased]
 
 ### Added

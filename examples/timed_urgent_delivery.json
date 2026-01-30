@@ -1,0 +1,107 @@
+{
+  "version": "1.0",
+  "quest": {
+    "metadata": {
+      "id": "timed_urgent_delivery",
+      "title": "Urgent Delivery",
+      "description": "Time is of the essence! Deliver this package before it's too late.",
+      "type": "STATIC",
+      "difficulty": "MEDIUM",
+      "estimatedDuration": 5,
+      "tags": ["timed", "delivery", "urgent"]
+    },
+    "nodes": [
+      {
+        "id": "root",
+        "type": "questRoot",
+        "position": { "x": 100, "y": 200 },
+        "data": {
+          "label": "Urgent Delivery",
+          "config": { "frequency": "DAILY", "cooldown": 1440 }
+        }
+      },
+      {
+        "id": "dialog_start",
+        "type": "dialog",
+        "position": { "x": 350, "y": 200 },
+        "data": {
+          "label": "Receive Package",
+          "config": {
+            "npc": "messenger_harold",
+            "text": "Quick! This package must reach the blacksmith within 5 minutes or the contents will spoil!",
+            "choices": [
+              { "id": "accept", "text": "I'll do it!" }
+            ]
+          }
+        }
+      },
+      {
+        "id": "timer_start",
+        "type": "timer",
+        "position": { "x": 600, "y": 200 },
+        "data": {
+          "label": "5 Minute Timer",
+          "config": {
+            "duration": 300,
+            "visible": true,
+            "onExpire": "fail"
+          }
+        }
+      },
+      {
+        "id": "obj_deliver",
+        "type": "objective",
+        "position": { "x": 850, "y": 150 },
+        "data": {
+          "label": "Deliver Package",
+          "config": {
+            "type": "interact",
+            "target": "blacksmith_morgan",
+            "count": 1
+          }
+        }
+      },
+      {
+        "id": "reward",
+        "type": "reward",
+        "position": { "x": 1100, "y": 150 },
+        "data": {
+          "label": "Delivery Bonus",
+          "config": {
+            "experience": 150,
+            "gold": 50,
+            "items": ["speed_potion"]
+          }
+        }
+      },
+      {
+        "id": "success",
+        "type": "questSuccess",
+        "position": { "x": 1350, "y": 150 },
+        "data": {
+          "label": "Delivery Complete!",
+          "config": {}
+        }
+      },
+      {
+        "id": "failure",
+        "type": "questFailure",
+        "position": { "x": 850, "y": 300 },
+        "data": {
+          "label": "Too Late!",
+          "config": {
+            "message": "The package contents have spoiled."
+          }
+        }
+      }
+    ],
+    "edges": [
+      { "id": "e1", "source": "root", "target": "dialog_start", "type": "smoothstep" },
+      { "id": "e2", "source": "dialog_start", "target": "timer_start", "sourceHandle": "accept", "type": "smoothstep" },
+      { "id": "e3", "source": "timer_start", "target": "obj_deliver", "type": "smoothstep" },
+      { "id": "e4", "source": "obj_deliver", "target": "reward", "type": "smoothstep" },
+      { "id": "e5", "source": "reward", "target": "success", "type": "smoothstep" },
+      { "id": "e6", "source": "timer_start", "target": "failure", "label": "timeout", "type": "smoothstep" }
+    ]
+  }
+}

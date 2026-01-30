@@ -1,0 +1,184 @@
+{
+  "version": "1.0",
+  "quest": {
+    "metadata": {
+      "id": "escort_merchant_caravan",
+      "title": "Merchant Caravan Escort",
+      "description": "Protect the merchant caravan as it travels through dangerous territory.",
+      "type": "STATIC",
+      "difficulty": "HARD",
+      "estimatedDuration": 20,
+      "tags": ["escort", "combat", "protection"]
+    },
+    "nodes": [
+      {
+        "id": "root",
+        "type": "questRoot",
+        "position": { "x": 100, "y": 250 },
+        "data": {
+          "label": "Caravan Escort",
+          "config": { "frequency": "ONCE", "cooldown": 0 }
+        }
+      },
+      {
+        "id": "dialog_hire",
+        "type": "dialog",
+        "position": { "x": 350, "y": 250 },
+        "data": {
+          "label": "Meet Merchant",
+          "config": {
+            "npc": "merchant_caravan_leader",
+            "text": "I need guards for my caravan. The road ahead is treacherous. Will you help?",
+            "choices": [
+              { "id": "accept", "text": "I'll protect your caravan." },
+              { "id": "negotiate", "text": "What's the pay?" }
+            ]
+          }
+        }
+      },
+      {
+        "id": "dialog_negotiate",
+        "type": "dialog",
+        "position": { "x": 600, "y": 350 },
+        "data": {
+          "label": "Negotiate Pay",
+          "config": {
+            "npc": "merchant_caravan_leader",
+            "text": "I can offer 200 gold and first pick of any salvage. Deal?",
+            "choices": [
+              { "id": "accept", "text": "Deal. Let's move." }
+            ]
+          }
+        }
+      },
+      {
+        "id": "stage_escort",
+        "type": "stage",
+        "position": { "x": 850, "y": 250 },
+        "data": {
+          "label": "Escort Phase",
+          "config": {
+            "description": "Follow and protect the caravan"
+          }
+        }
+      },
+      {
+        "id": "location_checkpoint1",
+        "type": "location",
+        "position": { "x": 1100, "y": 150 },
+        "data": {
+          "label": "Forest Crossing",
+          "config": {
+            "x": 1200,
+            "y": 64,
+            "z": 3400,
+            "radius": 50
+          }
+        }
+      },
+      {
+        "id": "combat_ambush",
+        "type": "combat",
+        "position": { "x": 1350, "y": 150 },
+        "data": {
+          "label": "Bandit Ambush!",
+          "config": {
+            "enemies": ["bandit_archer", "bandit_swordsman", "bandit_leader"],
+            "waveCount": 1
+          }
+        }
+      },
+      {
+        "id": "location_checkpoint2",
+        "type": "location",
+        "position": { "x": 1100, "y": 350 },
+        "data": {
+          "label": "Mountain Pass",
+          "config": {
+            "x": 1800,
+            "y": 128,
+            "z": 3200,
+            "radius": 50
+          }
+        }
+      },
+      {
+        "id": "combat_wolves",
+        "type": "combat",
+        "position": { "x": 1350, "y": 350 },
+        "data": {
+          "label": "Wolf Pack Attack",
+          "config": {
+            "enemies": ["dire_wolf", "dire_wolf", "alpha_wolf"],
+            "waveCount": 1
+          }
+        }
+      },
+      {
+        "id": "location_destination",
+        "type": "location",
+        "position": { "x": 1600, "y": 250 },
+        "data": {
+          "label": "Reach Destination",
+          "config": {
+            "x": 2500,
+            "y": 64,
+            "z": 3000,
+            "radius": 100,
+            "name": "Trading Post"
+          }
+        }
+      },
+      {
+        "id": "dialog_complete",
+        "type": "dialog",
+        "position": { "x": 1850, "y": 250 },
+        "data": {
+          "label": "Merchant Thanks",
+          "config": {
+            "npc": "merchant_caravan_leader",
+            "text": "We made it! You've earned every coin. Here's your payment, and take your pick from the salvage.",
+            "choices": []
+          }
+        }
+      },
+      {
+        "id": "reward",
+        "type": "reward",
+        "position": { "x": 2100, "y": 250 },
+        "data": {
+          "label": "Escort Rewards",
+          "config": {
+            "experience": 500,
+            "gold": 200,
+            "items": ["merchant_favor_token", "rare_trade_goods"]
+          }
+        }
+      },
+      {
+        "id": "success",
+        "type": "questSuccess",
+        "position": { "x": 2350, "y": 250 },
+        "data": {
+          "label": "Escort Complete",
+          "config": {}
+        }
+      }
+    ],
+    "edges": [
+      { "id": "e1", "source": "root", "target": "dialog_hire", "type": "smoothstep" },
+      { "id": "e2", "source": "dialog_hire", "target": "stage_escort", "sourceHandle": "accept", "type": "smoothstep" },
+      { "id": "e3", "source": "dialog_hire", "target": "dialog_negotiate", "sourceHandle": "negotiate", "type": "smoothstep" },
+      { "id": "e4", "source": "dialog_negotiate", "target": "stage_escort", "sourceHandle": "accept", "type": "smoothstep" },
+      { "id": "e5", "source": "stage_escort", "target": "location_checkpoint1", "type": "smoothstep" },
+      { "id": "e6", "source": "stage_escort", "target": "location_checkpoint2", "type": "smoothstep" },
+      { "id": "e7", "source": "location_checkpoint1", "target": "combat_ambush", "type": "smoothstep" },
+      { "id": "e8", "source": "location_checkpoint2", "target": "combat_wolves", "type": "smoothstep" },
+      { "id": "e9", "source": "combat_ambush", "target": "location_destination", "type": "smoothstep" },
+      { "id": "e10", "source": "combat_wolves", "target": "location_destination", "type": "smoothstep" },
+      { "id": "e11", "source": "location_destination", "target": "dialog_complete", "type": "smoothstep" },
+      { "id": "e12", "source": "dialog_complete", "target": "reward", "type": "smoothstep" },
+      { "id": "e13", "source": "reward", "target": "success", "type": "smoothstep" }
+    ]
+  }
+}
