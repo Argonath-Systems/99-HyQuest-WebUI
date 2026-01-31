@@ -5,6 +5,50 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added - NPC/Quest Designer Components (Phase 7)
+
+- **Animation Configuration Panel** (`AnimationConfigPanel.tsx`):
+  - Discover animations from model assets via REST API
+  - Three tabs: Discovered Animations, Trigger Assignments, Sound Pairs
+  - Drag-and-drop trigger assignment
+  - Animation preview with play button
+  - Sound pairing with volume and pitch controls
+  - JSON export for server configuration
+  - Specification: IMPL-PLAN-2026-Q1-NPC-QUEST-ANIMATION Phase 5
+
+- **Schedule Visualization** (`ScheduleVisualization.tsx`):
+  - 24-hour timeline visualization for NPC daily schedules
+  - Activity blocks with color coding by type (work, rest, patrol, idle, social, vendor, quest)
+  - Drag-and-drop activity repositioning
+  - Click-to-edit activity details modal
+  - Multi-day schedule comparison view
+  - Hour grid with zoom controls
+  - Specification: SF-NPC-039, IMPL-PLAN-2026-Q1-NPC-QUEST-ANIMATION Phase 7
+
+- **Prerequisites Graph** (`PrerequisitesGraph.tsx`):
+  - Interactive React Flow visualization for quest dependencies
+  - Quest nodes with status indicators (locked, available, in_progress, complete, failed)
+  - Directional edges with prerequisite types (required, optional, alternative)
+  - Drag-and-drop node positioning
+  - Click-to-connect for creating new dependencies
+  - Right-click context menu for edge deletion
+  - MiniMap and Controls for navigation
+  - Auto-layout using topological sort
+  - Legend for status colors and edge types
+  - Specification: HLR-QUEST-028, IMPL-PLAN-2026-Q1-NPC-QUEST-ANIMATION Phase 7
+
+- **Condition Builder** (`ConditionBuilder.tsx`):
+  - Visual builder for complex quest/dialogue conditions
+  - AND/OR/NOT logical operators with nesting
+  - 16 condition types: quest_complete, quest_active, quest_available, has_item, item_count, player_level, has_stat, stat_value, has_permission, time_of_day, weather, in_region, near_location, has_title, reputation_level, guild_rank, custom
+  - Drag-and-drop condition grouping
+  - Inline parameter editing per condition type
+  - Negation toggle for individual conditions and groups
+  - Real-time JSON preview
+  - Specification: SF-CONDITION-001, IMPL-PLAN-2026-Q1-NPC-QUEST-ANIMATION Phase 7
+
 ## [0.4.0] - 2026-01-30
 
 ### Added
